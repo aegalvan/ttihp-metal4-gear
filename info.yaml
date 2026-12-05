@@ -1,0 +1,54 @@
+# Tiny Tapeout project information
+project:
+  title:        "WireForge - Programmable Protocol Emulator ASIC"
+  author:       "WireForge Contributors"
+  discord:      ""
+  description:  "Dual-PE PRET deadline-scheduled protocol emulator with 1 KB IMEM, 1 KB shared PMEM, PRL-Codec, and GF(2) CRC"
+  language:     "Verilog"
+  clock_hz:     60000000
+
+  # How many tiles your design occupies?
+  tiles: "8x4"
+
+  # Your top module name must start with "tt_um_".
+  top_module: "tt_um_wireforge"
+
+  # List your project's source files here (must be in ./src).
+  source_files:
+    - "tt_um_wireforge.v"
+    - "sram_bb.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+pinout:
+  # Inputs
+  ui[0]: "HOST_SCK"
+  ui[1]: "HOST_CS_N"
+  ui[2]: "HOST_MOSI"
+  ui[3]: "I[0]"
+  ui[4]: "I[1]"
+  ui[5]: "I[2]"
+  ui[6]: "I[3]"
+  ui[7]: "I[4]"
+
+  # Outputs
+  uo[0]: "HOST_MISO"
+  uo[1]: "HOST_IRQ"
+  uo[2]: "O[0]"
+  uo[3]: "O[1]"
+  uo[4]: "O[2]"
+  uo[5]: "O[3]"
+  uo[6]: "O[4]"
+  uo[7]: "O[5]"
+
+  # Bidirectional pins
+  uio[0]: "P[0]"
+  uio[1]: "P[1]"
+  uio[2]: "P[2]"
+  uio[3]: "P[3]"
+  uio[4]: "P[4]"
+  uio[5]: "P[5]"
+  uio[6]: "P[6]"
+  uio[7]: "P[7]"
+
+# Do not change!
+yaml_version: 6

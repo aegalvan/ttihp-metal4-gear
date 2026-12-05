@@ -1,0 +1,96 @@
+{
+  "//": "WireForge LibreLane configuration for IHP SG13CMOS5L (8x4 tiles, 4x 256x16 SRAM)",
+
+  "PL_TARGET_DENSITY_PCT": 55,
+
+  "//": "Target 60 MHz (16.67 ns). Fallback STA check at 50 MHz (20.0 ns).",
+  "CLOCK_PERIOD": 16.67,
+
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+
+  "RUN_LINTER": 1,
+  "LINTER_INCLUDE_PDK_MODELS": 1,
+
+  "CLOCK_PORT": "clk",
+
+  "//": "======== IHP SRAM macros (4x RM_IHPSG13_1P_256x16_c2_bm_bist) ========",
+  "//": "Insert Project.ExtendPowerStripes (librelane_plugin_sram_pdn.py) right after OpenROAD.GeneratePDN.",
+  "meta": {
+    "flow": "Classic",
+    "substituting_steps": { "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes" }
+  },
+
+  "//": "Macro footprint: 236.80 x 118.78 um. 8x4 core area: ~1724.16 x 710.64 um.",
+  "//": "X aligned to 3.36 + k * 44.96 um (4 * 11.24 um column pitch) so Metal4 power columns match tile PDN stripes.",
+  "//": "Bottom macros (imem0, imem1) use FS so pin-edge faces UP; top macros (pmem_lo, pmem_hi) use N so pin-edge faces DOWN.",
+  "MACROS": {
+    "RM_IHPSG13_1P_256x16_c2_bm_bist": {
+      "instances": {
+        "imem0":   { "location": [93.28,   3.78],   "orientation": "FS" },
+        "imem1":   { "location": [1397.12, 3.78],   "orientation": "FS" },
+        "pmem_lo": { "location": [93.28,   585.90], "orientation": "N"  },
+        "pmem_hi": { "location": [1397.12, 585.90], "orientation": "N"  }
+      },
+      "gds": ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],
+      "lef": ["pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x16_c2_bm_bist.lef"],
+      "lib": {
+        "*_typ_*":  ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib"],
+        "*_fast_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib"],
+        "*_slow_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib"]
+      }
+    }
+  },
+
+  "PDN_MACRO_CONNECTIONS": [
+    "imem0 VPWR VGND VDD! VSS!",
+    "imem0 VPWR VGND VDDARRAY! VSS!",
+    "imem1 VPWR VGND VDD! VSS!",
+    "imem1 VPWR VGND VDDARRAY! VSS!",
+    "pmem_lo VPWR VGND VDD! VSS!",
+    "pmem_lo VPWR VGND VDDARRAY! VSS!",
+    "pmem_hi VPWR VGND VDD! VSS!",
+    "pmem_hi VPWR VGND VDDARRAY! VSS!"
+  ],
+
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "EXTEND_STRIPES_SRAM_ARRAY_EVERY_OTHER": true,
+  "ERROR_ON_PDN_VIOLATIONS": 0,
+
+  "RUN_MAGIC_DRC": 0,
+  "ERROR_ON_ILLEGAL_OVERLAPS": 0,
+
+  "//": "========================================================",
+  "//": "Tiny Tapeout standard settings below",
+  "//": "========================================================",
+
+  "RUN_KLAYOUT_XOR": 0,
+  "RUN_KLAYOUT_DRC": 0,
+
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": 0,
+
+  "TOP_MARGIN_MULT": 1,
+  "BOTTOM_MARGIN_MULT": 1,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+
+  "FP_SIZING": "absolute",
+
+  "GRT_ALLOW_CONGESTION": 1,
+
+  "FP_IO_HLENGTH": 2,
+  "FP_IO_VLENGTH": 2,
+
+  "FP_PDN_VPITCH": 44.96,
+  "FP_PDN_VWIDTH": 2.1,
+  "FP_PDN_VSPACING": 3.52,
+  "FP_PDN_VOFFSET": 6.15,
+
+  "RUN_CTS": 1,
+
+  "FP_PDN_MULTILAYER": 0,
+
+  "MAGIC_DEF_LABELS": 0,
+
+  "MAGIC_WRITE_LEF_PINONLY": 1
+}
