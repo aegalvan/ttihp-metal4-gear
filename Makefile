@@ -7,7 +7,7 @@ TT_TOOL ?= /opt/ttsetup/tt-support-tools/tt_tool.py
 export PDK ?= ihp-sg13cmos5l
 export PDK_ROOT ?= /opt/ttsetup/pdk
 
-.PHONY: verify test-toolchain test-rtl test-verilator lint verify-config formal zybo-bit harden test-gl clean
+.PHONY: verify test-toolchain test-rtl test-verilator test-fuzz lint verify-config formal zybo-bit harden test-gl clean
 
 verify: verify-config lint test-toolchain test-rtl test-verilator
 
@@ -22,6 +22,9 @@ test-rtl:
 
 test-verilator:
 	$(MAKE) -C test SIM=verilator
+
+test-fuzz:
+	$(MAKE) -C test SIM=verilator COCOTB_TEST_MODULES=test_diff_fuzz
 
 RTL_SRCS := \
 	src/tt_um_wireforge.v \

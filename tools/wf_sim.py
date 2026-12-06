@@ -159,7 +159,7 @@ class ProtocolEngine:
         self.rx_prev_raw: int = 0
 
         # Double-buffered TX / RX shifters & PRL-Codec state
-        self.tx_fifo: Deque[TxEntry] = deque(maxlen=2)
+        self.tx_fifo: Deque[TxEntry] = deque()
         self.tx_active: Optional[TxEntry] = None
         self.tx_bit_idx: int = 0
         self.tx_half: int = 0
@@ -171,7 +171,7 @@ class ProtocolEngine:
         self._tx_cur_bit: int = 0
         self._tx_consumed_payload: bool = False
 
-        self.rx_fifo: Deque[int] = deque(maxlen=2)
+        self.rx_fifo: Deque[int] = deque()
         self.rx_accum: int = 0
         self.rx_bit_idx: int = 0
         self.rx_target_bits: int = 8
@@ -186,6 +186,17 @@ class ProtocolEngine:
         self.rx_stuff_last: int = 1
         self.rx_skip_next_stuff: bool = False
         self.rx_prev_sample_edge_bit: int = 1
+
+        # Pre-posedge snapshots for exact RTL NBA equivalence
+        self._pre_tx_full: bool = False
+        self._pre_tx_empty: bool = True
+        self._pre_rx_ready: bool = False
+        self._pre_rx_head: int = 0
+        self._pre_tx_phase: int = 0
+        self._pre_crc_fin: int = 0
+        self._pre_crc_ok: bool = True
+        self._pre_status: int = 0
+        self._pre_rx_pushed: Optional[int] = None
 
     # --- CSR helpers ---
     def _bit_div_q8(self) -> int:
@@ -205,9 +216,20 @@ class ProtocolEngine:
             "open_drain": (c >> 13) & 1,
         }
 
-    def read_csr(self, addr: int) -> int:
+    def snapshot_pre_posedge(self) -> None:
+        self._pre_tx_full = len(self.tx_fifo) >= 2
+        self._pre_tx_empty = (len(self.tx_fifo) == 0 and self.tx_active is None and self.tx_eop_ticks == 0)
+        self._pre_rx_ready = len(self.rx_fifo) > 0
+        self._pre_rx_head = self.rx_fifo[0] if self.rx_fifo else 0
+        self._pre_tx_phase = self.tx_phase
+        self._pre_crc_fin = self.crc.finalized()
+        self._pre_crc_ok = self.crc.is_ok()
+        self._pre_status = self.status
+        self._pre_rx_pushed = None
+
+    def read_csr(self, addr: int, use_pre: bool = False) -> int:
         if addr == CSR.STATUS:
-            return self.status
+            return self._pre_status if use_pre else self.status
         if addr == CSR.CRC_CFG:
             return self.crc.cfg
         if addr == CSR.CRC_POLY_LO:
@@ -215,9 +237,11 @@ class ProtocolEngine:
         if addr == CSR.CRC_POLY_HI:
             return (self.crc.poly >> 16) & 0xFFFF
         if addr == CSR.CRC_VAL_LO:
-            return self.crc.finalized() & 0xFFFF
+            v = self._pre_crc_fin if use_pre else self.crc.finalized()
+            return v & 0xFFFF
         if addr == CSR.CRC_VAL_HI:
-            return (self.crc.finalized() >> 16) & 0xFFFF
+            v = self._pre_crc_fin if use_pre else self.crc.finalized()
+            return (v >> 16) & 0xFFFF
         if addr == CSR.CRC_XOR_LO:
             return self.crc.xor_out & 0xFFFF
         if addr == CSR.CRC_XOR_HI:
@@ -366,6 +390,7 @@ class ProtocolEngine:
             rx_tick = True
 
         # --- TX Shifter + PRL-Codec ---
+        tx_stepped_crc = False
         if tx_tick:
             if self.tx_eop_ticks > 0:
                 # SE0 flush pulse on diff pair (D+=0, D-=0)
@@ -406,6 +431,7 @@ class ProtocolEngine:
                                 self._tx_consumed_payload = True
                                 if ent.crc:
                                     self.crc.step_bit(out_bit)
+                                    tx_stepped_crc = True
                                 # Check bit-stuffing insertion for next bit
                                 sm = cfg["stuff_mode"]
                                 sl = cfg["stuff_len"]
@@ -525,7 +551,7 @@ class ProtocolEngine:
                                 self.rx_skip_next_stuff = True
                                 self.rx_stuff_cnt = 0
 
-                        if self.rx_crc_en:
+                        if self.rx_crc_en and not tx_stepped_crc:
                             self.crc.step_bit(dec_bit)
                         self._push_rx_bit(dec_bit, cfg)
 
@@ -542,12 +568,10 @@ class ProtocolEngine:
             self.rx_accum |= ((bit & 1) << self.rx_bit_idx)
         self.rx_bit_idx += 1
         if self.rx_bit_idx >= self.rx_target_bits:
-            if len(self.rx_fifo) < 2:
-                self.rx_fifo.append(self.rx_accum & ((1 << self.rx_target_bits) - 1))
+            self._pre_rx_pushed = self.rx_accum & ((1 << self.rx_target_bits) - 1)
             self.rx_accum = 0
             self.rx_bit_idx = 0
             self.rx_active = False
-        self.rx_wait_edge = False
 
     def flush_codec(self) -> None:
         self.tx_fifo.clear()
@@ -560,6 +584,7 @@ class ProtocolEngine:
         self.tx_stuff_pending = None
         self.tx_eop_ticks = 0
         self.rx_fifo.clear()
+        self._pre_rx_pushed = None
         self.rx_accum = 0
         self.rx_bit_idx = 0
         self.rx_active = False
@@ -596,6 +621,10 @@ class WireForgeSim:
 
         # Deterministic 4-port round-robin PMEM arbiter
         self._rr_ptr: int = 0
+        self._pending_pmem_wr: Optional[Tuple[int, int]] = None
+        self._pre_trig: int = 0
+        self._trig_set_acc: int = 0
+        self._trig_clr_acc: int = 0
 
         # Trace recording for ASCII waveform & VCD
         self.trace_history: List[Dict[str, int]] = []
@@ -640,15 +669,8 @@ class WireForgeSim:
         record: bool = True,
     ) -> None:
         """Advance chip by exactly 1 clock cycle."""
-        # 1. Resolve physical wires from PE outputs + external inputs
+        # 1. Resolve physical wires from registered PE outputs + external inputs
         p0, p1 = self.pes[0], self.pes[1]
-
-        # Apply @DEADLINE pin commits if timer == deadline
-        for pe in self.pes:
-            if pe.dl_pending_pins is not None and self.timer == pe.deadline:
-                grp, mask4, val4, oe = pe.dl_pending_pins
-                pe.apply_pin_set(grp, mask4, val4, oe)
-                pe.dl_pending_pins = None
 
         comb_oe = (p0.p_oe | p1.p_oe) & 0xFF
         comb_val = 0
@@ -679,13 +701,23 @@ class WireForgeSim:
         next_sync2_i = self.sync1_i
         next_sync1_i = self.raw_i
 
-        # 3. Step NCO/DPLL and PRL-Codec for each PE
+        # 3. Snapshot pre-posedge PE states and advance NCO/DPLL/PRL-Codec
+        self._pre_trig = self.trig_bus
+        self._trig_set_acc = 0
+        self._trig_clr_acc = 0
         for pe in self.pes:
+            pe.snapshot_pre_posedge()
             pe.step_codec_and_nco(self.sync2_p, self.sync2_i)
             if self._pat_hit(pe):
                 pe.status |= (1 << 4)
 
         # 4. Deterministic PMEM Round-Robin Arbiter (1 grant per cycle when bus is free)
+        # Commit any previous-cycle ST write at Stage T+1 (exact pmem_arbiter_reg timing)
+        if self._pending_pmem_wr is not None:
+            wr_a, wr_v = self._pending_pmem_wr
+            self.pmem[wr_a] = wr_v
+            self._pending_pmem_wr = None
+
         pmem_granted: Optional[int] = None
         for offset in range(2):
             idx = (self._rr_ptr + offset) & 1
@@ -695,9 +727,20 @@ class WireForgeSim:
                 self._rr_ptr = (idx + 1) & 1
                 break
 
-        # 5. Execute 1 pipeline cycle per PE
+        # 5. Commit @DEADLINE pin writes and execute 1 pipeline cycle per PE (FFs update for next cycle)
+        for pe in self.pes:
+            if pe.dl_pending_pins is not None and self.timer == pe.deadline:
+                grp, mask4, val4, oe = pe.dl_pending_pins
+                pe.apply_pin_set(grp, mask4, val4, oe)
+                pe.dl_pending_pins = None
         for pe_idx, pe in enumerate(self.pes):
             self._step_pe(pe, pmem_granted == pe_idx)
+
+        # Complete guarded RX FIFO pushes & registered trigger bus NBA update
+        for pe in self.pes:
+            if pe._pre_rx_pushed is not None and len(pe.rx_fifo) < 2:
+                pe.rx_fifo.append(pe._pre_rx_pushed)
+        self.trig_bus = (self._pre_trig | self._trig_set_acc) & ~self._trig_clr_acc
 
         # 6. Record trace before advancing timer & sync registers
         if record:
@@ -741,25 +784,27 @@ class WireForgeSim:
         if pe.halted:
             return
 
-        # Handle PMEM arbiter wait (ST completes on grant; LD takes 2 additional cycles for registered SRAM)
+        # Handle PMEM arbiter wait (ST commits write on next cycle T+1; LD samples memory on T+1 and writes Rd on T+2)
         if pe.wait_pmem is not None:
-            kind, r, addr, post_inc, ra, lat_rem = pe.wait_pmem
+            kind, r, addr, post_inc, ra, lat_rem = pe.wait_pmem[:6]
             if lat_rem > 0:
-                if lat_rem == 1:
-                    pe.regs[r] = self.pmem[addr & 0x1FF] & 0xFFFF
+                if lat_rem == 2:
+                    sampled = self.pmem[addr & 0x1FF] & 0xFFFF
+                    pe.wait_pmem = (kind, r, addr, post_inc, ra, 1, sampled)
+                elif lat_rem == 1:
+                    sampled = pe.wait_pmem[6]
+                    pe.regs[r] = sampled
                     if post_inc:
                         pe.regs[ra] = (pe.regs[ra] + 1) & 0xFFFF
                     pe.wait_pmem = None
                     pe.pc = (pe.pc + 1) & 0xFF
-                else:
-                    pe.wait_pmem = (kind, r, addr, post_inc, ra, lat_rem - 1)
                 return
             if not pmem_grant:
                 return
             if kind == "LD":
-                pe.wait_pmem = (kind, r, addr, post_inc, ra, 2)
+                pe.wait_pmem = (kind, r, addr, post_inc, ra, 2, 0)
                 return
-            self.pmem[addr & 0x1FF] = pe.regs[r] & 0xFFFF
+            self._pending_pmem_wr = (addr & 0x1FF, pe.regs[r] & 0xFFFF)
             if post_inc:
                 pe.regs[ra] = (pe.regs[ra] + 1) & 0xFFFF
             pe.wait_pmem = None
@@ -769,7 +814,7 @@ class WireForgeSim:
         # Handle RX FIFO blocking wait
         if pe.wait_rx_pop is not None:
             w = pe.wait_rx_pop
-            if pe.rx_fifo:
+            if pe._pre_rx_ready:
                 pe.regs[w.rd] = pe.rx_fifo.popleft() & 0xFFFF
                 pe.flag_z = (pe.regs[w.rd] == 0)
                 pe.wait_rx_pop = None
@@ -801,17 +846,17 @@ class WireForgeSim:
             elif ev == WaitEv.PAT:
                 fired = self._pat_hit(pe)
             elif ev == WaitEv.TRIG:
-                fired = bool(self.trig_bus & (arg & 0xF))
+                fired = bool(self._pre_trig & (arg & 0xF))
             elif ev == WaitEv.BIT_TICK:
                 # Count down bit ticks cleanly using tx_phase wrap proxy or deadline
-                fired = (pe.tx_phase < 256)
+                fired = (pe._pre_tx_phase < 256)
                 if fired:
                     if arg > 1:
                         pe.wait_ev = (ev, arg - 1, use_to)
                         fired = False
             elif ev == WaitEv.DEADLINE:
                 if arg & 1:
-                    fired = (len(pe.tx_fifo) == 0 and pe.tx_active is None and pe.tx_eop_ticks == 0)
+                    fired = pe._pre_tx_empty
                 else:
                     fired = (self.timer == pe.deadline)
 
@@ -842,9 +887,9 @@ class WireForgeSim:
                 self.host_irq = True
                 pe.csrs[CSR.HOST_MAILBOX] = (pe.csrs.get(CSR.HOST_MAILBOX, 0) & 0xFF00) | imm8
             elif sub == SysSub.TRIG_SET:
-                self.trig_bus |= (imm8 & 0xF)
+                self._trig_set_acc |= (imm8 & 0xF)
             elif sub == SysSub.TRIG_CLR:
-                self.trig_bus &= ~(imm8 & 0xF)
+                self._trig_clr_acc |= (imm8 & 0xF)
             elif sub == SysSub.CRC_RST:
                 pe.crc.reset_state(0)
             elif sub == SysSub.CODEC_FLUSH:
@@ -932,9 +977,12 @@ class WireForgeSim:
 
         elif op == Op.CSR:
             if f["wr"]:
+                hw_set = pe.status & ~pe._pre_status
                 pe.write_csr(f["addr8"], pe.regs[f["reg"]])
+                if f["addr8"] == CSR.STATUS:
+                    pe.status = (pe._pre_status & ~(pe.regs[f["reg"]] & 0x1F)) | hw_set
             else:
-                pe.regs[f["reg"]] = pe.read_csr(f["addr8"])
+                pe.regs[f["reg"]] = pe.read_csr(f["addr8"], use_pre=True)
 
         elif op in (Op.PMEM_LD, Op.PMEM_ST):
             ra = f["ra"]
@@ -962,11 +1010,11 @@ class WireForgeSim:
             elif src == PinRdSrc.P_OE:
                 val = self.uio_oe
             elif src == PinRdSrc.ARB_DIFF:
-                val = (pe.status >> 1) & 1
+                val = (pe._pre_status >> 1) & 1
             elif src == PinRdSrc.PAT_STATE:
                 val = int(self._pat_hit(pe))
             elif src == PinRdSrc.TRIG_BUS:
-                val = self.trig_bus & 0xF
+                val = self._pre_trig & 0xF
             pe.regs[f["rd"]] = val & ((mask6 << 2) | 0x3 if False else 0xFFFF)
             if src in (PinRdSrc.P_IN, PinRdSrc.I_IN, PinRdSrc.P_OE):
                 # mask6 acts on low 6 bits if <0x3F, else full 8 bits when 0x3F
@@ -975,17 +1023,18 @@ class WireForgeSim:
             pe.flag_z = (pe.regs[f["rd"]] == 0)
 
         elif op == Op.SHIFT_TX:
-            if f["blk"] and len(pe.tx_fifo) >= 2:
+            if f["blk"] and pe._pre_tx_full:
                 return  # Stall until FIFO space opens
             m = f["mode3"]
-            pe.tx_fifo.append(TxEntry(
-                data=pe.regs[f["r"]] & ((1 << f["nbits"]) - 1),
-                nbits=f["nbits"],
-                crc=bool(f["crc"]),
-                raw=bool(m & 1),
-                arb_check=bool((m >> 1) & 1),
-                eop_flush=bool((m >> 2) & 1),
-            ))
+            if len(pe.tx_fifo) < 2:
+                pe.tx_fifo.append(TxEntry(
+                    data=pe.regs[f["r"]] & ((1 << f["nbits"]) - 1),
+                    nbits=f["nbits"],
+                    crc=bool(f["crc"]),
+                    raw=bool(m & 1),
+                    arb_check=bool((m >> 1) & 1),
+                    eop_flush=bool((m >> 2) & 1),
+                ))
 
         elif op == Op.SHIFT_RX:
             pe.rx_target_bits = f["nbits"]
@@ -998,13 +1047,13 @@ class WireForgeSim:
             else:
                 pe.rx_active = True
             if f["blk"]:
-                if pe.rx_fifo:
+                if pe._pre_rx_ready:
                     pe.regs[f["r"]] = pe.rx_fifo.popleft() & 0xFFFF
                     pe.flag_z = (pe.regs[f["r"]] == 0)
                 else:
                     pe.wait_rx_pop = RxWait(f["r"], f["nbits"], bool(f["crc"]), bool(m & 1), bool((m >> 2) & 1))
                     return
-            elif pe.rx_fifo:
+            elif pe._pre_rx_ready:
                 pe.regs[f["r"]] = pe.rx_fifo.popleft() & 0xFFFF
                 pe.flag_z = (pe.regs[f["r"]] == 0)
 
@@ -1070,21 +1119,21 @@ class WireForgeSim:
             elif cond == Cond.CC:
                 take = not pe.flag_c
             elif cond == Cond.TIMEOUT:
-                take = bool(pe.status & 0x1)
+                take = bool(pe._pre_status & 0x1)
             elif cond == Cond.ARB_LOST:
-                take = bool(pe.status & 0x2)
+                take = bool(pe._pre_status & 0x2)
             elif cond == Cond.CRC_OK:
-                take = pe.crc.is_ok()
+                take = pe._pre_crc_ok
             elif cond == Cond.STUFF_ERR:
-                take = bool(pe.status & 0x8)
+                take = bool(pe._pre_status & 0x8)
             elif cond == Cond.RX_RDY:
-                take = len(pe.rx_fifo) > 0
+                take = pe._pre_rx_ready
             elif cond == Cond.TX_RDY:
-                take = len(pe.tx_fifo) < 2
+                take = not pe._pre_tx_full
             elif cond == Cond.PAT_HIT:
-                take = self._pat_hit(pe) or bool(pe.status & 0x10)
+                take = self._pat_hit(pe) or bool(pe._pre_status & 0x10)
             elif cond == Cond.TRIG_HIT:
-                take = self.trig_bus != 0
+                take = self._pre_trig != 0
             elif cond == Cond.PIN_HI:
                 take = self._read_pin(cond_pin) == 1
             elif cond == Cond.PIN_LO:
@@ -1094,7 +1143,7 @@ class WireForgeSim:
                 pe.flag_z = (pe.regs[7] == 0)
                 take = (pe.regs[7] != 0)
             elif cond == Cond.N_TIMEOUT:
-                take = not bool(pe.status & 0x1)
+                take = not bool(pe._pre_status & 0x1)
 
             if take:
                 pe.pc = tgt8

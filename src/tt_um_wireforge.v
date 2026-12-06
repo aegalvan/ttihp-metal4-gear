@@ -187,6 +187,10 @@ module tt_um_wireforge (
     wire [1:0]  pe0_pin_grp, pe1_pin_grp;
     wire [3:0]  pe0_pin_mask4, pe1_pin_mask4, pe0_pin_val4, pe1_pin_val4;
     wire        pe0_pin_oe, pe1_pin_oe;
+    wire        pe0_dl_wr, pe1_dl_wr;
+    wire [1:0]  pe0_dl_grp, pe1_dl_grp;
+    wire [3:0]  pe0_dl_mask4, pe1_dl_mask4, pe0_dl_val4, pe1_dl_val4;
+    wire        pe0_dl_oe, pe1_dl_oe;
     wire        pe0_tx_drv_en, pe1_tx_drv_en;
     wire [3:0]  pe0_tx0_pin, pe0_tx1_pin, pe1_tx0_pin, pe1_tx1_pin;
     wire        pe0_tx0_val, pe0_tx0_oe, pe0_tx1_en, pe0_tx1_val, pe0_tx1_oe;
@@ -210,6 +214,11 @@ module tt_um_wireforge (
         .pe0_pin_mask4_i (pe0_pin_mask4),
         .pe0_pin_val4_i  (pe0_pin_val4),
         .pe0_pin_oe_i    (pe0_pin_oe),
+        .pe0_dl_wr_i     (pe0_dl_wr),
+        .pe0_dl_grp_i    (pe0_dl_grp),
+        .pe0_dl_mask4_i  (pe0_dl_mask4),
+        .pe0_dl_val4_i   (pe0_dl_val4),
+        .pe0_dl_oe_i     (pe0_dl_oe),
         .pe0_tx_drv_en_i (pe0_tx_drv_en),
         .pe0_tx0_pin_i   (pe0_tx0_pin),
         .pe0_tx0_val_i   (pe0_tx0_val),
@@ -223,6 +232,11 @@ module tt_um_wireforge (
         .pe1_pin_mask4_i (pe1_pin_mask4),
         .pe1_pin_val4_i  (pe1_pin_val4),
         .pe1_pin_oe_i    (pe1_pin_oe),
+        .pe1_dl_wr_i     (pe1_dl_wr),
+        .pe1_dl_grp_i    (pe1_dl_grp),
+        .pe1_dl_mask4_i  (pe1_dl_mask4),
+        .pe1_dl_val4_i   (pe1_dl_val4),
+        .pe1_dl_oe_i     (pe1_dl_oe),
         .pe1_tx_drv_en_i (pe1_tx_drv_en),
         .pe1_tx0_pin_i   (pe1_tx0_pin),
         .pe1_tx0_val_i   (pe1_tx0_val),
@@ -296,6 +310,11 @@ module tt_um_wireforge (
         .pin_mask4_o       (pe0_pin_mask4),
         .pin_val4_o        (pe0_pin_val4),
         .pin_oe_o          (pe0_pin_oe),
+        .dl_wr_o           (pe0_dl_wr),
+        .dl_grp_o          (pe0_dl_grp),
+        .dl_mask4_o        (pe0_dl_mask4),
+        .dl_val4_o         (pe0_dl_val4),
+        .dl_oe_o           (pe0_dl_oe),
         .tx_drv_en_o       (pe0_tx_drv_en),
         .tx0_pin_o         (pe0_tx0_pin),
         .tx0_val_o         (pe0_tx0_val),
@@ -355,6 +374,11 @@ module tt_um_wireforge (
         .pin_mask4_o       (pe1_pin_mask4),
         .pin_val4_o        (pe1_pin_val4),
         .pin_oe_o          (pe1_pin_oe),
+        .dl_wr_o           (pe1_dl_wr),
+        .dl_grp_o          (pe1_dl_grp),
+        .dl_mask4_o        (pe1_dl_mask4),
+        .dl_val4_o         (pe1_dl_val4),
+        .dl_oe_o           (pe1_dl_oe),
         .tx_drv_en_o       (pe1_tx_drv_en),
         .tx0_pin_o         (pe1_tx0_pin),
         .tx0_val_o         (pe1_tx0_val),

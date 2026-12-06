@@ -28,6 +28,11 @@ module pin_matrix_ctrl (
     input  wire [3:0]  pe0_pin_mask4_i,
     input  wire [3:0]  pe0_pin_val4_i,
     input  wire        pe0_pin_oe_i,
+    input  wire        pe0_dl_wr_i,
+    input  wire [1:0]  pe0_dl_grp_i,
+    input  wire [3:0]  pe0_dl_mask4_i,
+    input  wire [3:0]  pe0_dl_val4_i,
+    input  wire        pe0_dl_oe_i,
     input  wire        pe0_tx_drv_en_i,
     input  wire [3:0]  pe0_tx0_pin_i,
     input  wire        pe0_tx0_val_i,
@@ -43,6 +48,11 @@ module pin_matrix_ctrl (
     input  wire [3:0]  pe1_pin_mask4_i,
     input  wire [3:0]  pe1_pin_val4_i,
     input  wire        pe1_pin_oe_i,
+    input  wire        pe1_dl_wr_i,
+    input  wire [1:0]  pe1_dl_grp_i,
+    input  wire [3:0]  pe1_dl_mask4_i,
+    input  wire [3:0]  pe1_dl_val4_i,
+    input  wire        pe1_dl_oe_i,
     input  wire        pe1_tx_drv_en_i,
     input  wire [3:0]  pe1_tx0_pin_i,
     input  wire        pe1_tx0_val_i,
@@ -111,6 +121,38 @@ module pin_matrix_ctrl (
         next_pe0_o_val_o = pe0_o_val_i;
         pe0_m8           = 8'h00;
         pe0_m6           = 6'h00;
+        if (pe0_tx_drv_en_i) begin
+            if ((pe0_tx0_pin_i < 4'd8) && pe0_own_mask_i[{1'b0, pe0_tx0_pin_i[2:0]}]) begin
+                next_pe0_p_val_o[pe0_tx0_pin_i[2:0]] = pe0_tx0_val_i;
+                next_pe0_p_oe_o[pe0_tx0_pin_i[2:0]]  = pe0_tx0_oe_i;
+            end
+            if (pe0_tx1_en_i && (pe0_tx1_pin_i < 4'd8) && pe0_own_mask_i[{1'b0, pe0_tx1_pin_i[2:0]}]) begin
+                next_pe0_p_val_o[pe0_tx1_pin_i[2:0]] = pe0_tx1_val_i;
+                next_pe0_p_oe_o[pe0_tx1_pin_i[2:0]]  = pe0_tx1_oe_i;
+            end
+        end
+        if (pe0_dl_wr_i) begin
+            case (pe0_dl_grp_i)
+                2'd0: begin
+                    pe0_m8           = {4'h0, pe0_dl_mask4_i} & pe0_own_mask_i[7:0];
+                    next_pe0_p_val_o = (next_pe0_p_val_o & ~pe0_m8) | ({4'h0, pe0_dl_val4_i} & pe0_m8);
+                    next_pe0_p_oe_o  = (next_pe0_p_oe_o  & ~pe0_m8) | ({8{pe0_dl_oe_i}} & pe0_m8);
+                end
+                2'd1: begin
+                    pe0_m8           = {pe0_dl_mask4_i, 4'h0} & pe0_own_mask_i[7:0];
+                    next_pe0_p_val_o = (next_pe0_p_val_o & ~pe0_m8) | ({pe0_dl_val4_i, 4'h0} & pe0_m8);
+                    next_pe0_p_oe_o  = (next_pe0_p_oe_o  & ~pe0_m8) | ({8{pe0_dl_oe_i}} & pe0_m8);
+                end
+                2'd2: begin
+                    pe0_m6           = {2'b00, pe0_dl_mask4_i} & pe0_own_mask_i[13:8];
+                    next_pe0_o_val_o = (next_pe0_o_val_o & ~pe0_m6) | ({2'b00, pe0_dl_val4_i} & pe0_m6);
+                end
+                default: begin
+                    pe0_m6           = {pe0_dl_mask4_i[1:0], 4'h0} & pe0_own_mask_i[13:8];
+                    next_pe0_o_val_o = (next_pe0_o_val_o & ~pe0_m6) | ({pe0_dl_val4_i[1:0], 4'h0} & pe0_m6);
+                end
+            endcase
+        end
         if (pe0_pin_wr_i) begin
             case (pe0_pin_grp_i)
                 2'd0: begin
@@ -133,22 +175,44 @@ module pin_matrix_ctrl (
                 end
             endcase
         end
-        if (pe0_tx_drv_en_i) begin
-            if ((pe0_tx0_pin_i < 4'd8) && pe0_own_mask_i[{1'b0, pe0_tx0_pin_i[2:0]}]) begin
-                next_pe0_p_val_o[pe0_tx0_pin_i[2:0]] = pe0_tx0_val_i;
-                next_pe0_p_oe_o[pe0_tx0_pin_i[2:0]]  = pe0_tx0_oe_i;
-            end
-            if (pe0_tx1_en_i && (pe0_tx1_pin_i < 4'd8) && pe0_own_mask_i[{1'b0, pe0_tx1_pin_i[2:0]}]) begin
-                next_pe0_p_val_o[pe0_tx1_pin_i[2:0]] = pe0_tx1_val_i;
-                next_pe0_p_oe_o[pe0_tx1_pin_i[2:0]]  = pe0_tx1_oe_i;
-            end
-        end
 
         next_pe1_p_val_o = pe1_p_val_i;
         next_pe1_p_oe_o  = pe1_p_oe_i;
         next_pe1_o_val_o = pe1_o_val_i;
         pe1_m8           = 8'h00;
         pe1_m6           = 6'h00;
+        if (pe1_tx_drv_en_i) begin
+            if ((pe1_tx0_pin_i < 4'd8) && pe1_own_mask_i[{1'b0, pe1_tx0_pin_i[2:0]}]) begin
+                next_pe1_p_val_o[pe1_tx0_pin_i[2:0]] = pe1_tx0_val_i;
+                next_pe1_p_oe_o[pe1_tx0_pin_i[2:0]]  = pe1_tx0_oe_i;
+            end
+            if (pe1_tx1_en_i && (pe1_tx1_pin_i < 4'd8) && pe1_own_mask_i[{1'b0, pe1_tx1_pin_i[2:0]}]) begin
+                next_pe1_p_val_o[pe1_tx1_pin_i[2:0]] = pe1_tx1_val_i;
+                next_pe1_p_oe_o[pe1_tx1_pin_i[2:0]]  = pe1_tx1_oe_i;
+            end
+        end
+        if (pe1_dl_wr_i) begin
+            case (pe1_dl_grp_i)
+                2'd0: begin
+                    pe1_m8           = {4'h0, pe1_dl_mask4_i} & pe1_own_mask_i[7:0];
+                    next_pe1_p_val_o = (next_pe1_p_val_o & ~pe1_m8) | ({4'h0, pe1_dl_val4_i} & pe1_m8);
+                    next_pe1_p_oe_o  = (next_pe1_p_oe_o  & ~pe1_m8) | ({8{pe1_dl_oe_i}} & pe1_m8);
+                end
+                2'd1: begin
+                    pe1_m8           = {pe1_dl_mask4_i, 4'h0} & pe1_own_mask_i[7:0];
+                    next_pe1_p_val_o = (next_pe1_p_val_o & ~pe1_m8) | ({pe1_dl_val4_i, 4'h0} & pe1_m8);
+                    next_pe1_p_oe_o  = (next_pe1_p_oe_o  & ~pe1_m8) | ({8{pe1_dl_oe_i}} & pe1_m8);
+                end
+                2'd2: begin
+                    pe1_m6           = {2'b00, pe1_dl_mask4_i} & pe1_own_mask_i[13:8];
+                    next_pe1_o_val_o = (next_pe1_o_val_o & ~pe1_m6) | ({2'b00, pe1_dl_val4_i} & pe1_m6);
+                end
+                default: begin
+                    pe1_m6           = {pe1_dl_mask4_i[1:0], 4'h0} & pe1_own_mask_i[13:8];
+                    next_pe1_o_val_o = (next_pe1_o_val_o & ~pe1_m6) | ({pe1_dl_val4_i[1:0], 4'h0} & pe1_m6);
+                end
+            endcase
+        end
         if (pe1_pin_wr_i) begin
             case (pe1_pin_grp_i)
                 2'd0: begin
@@ -170,16 +234,6 @@ module pin_matrix_ctrl (
                     next_pe1_o_val_o = (next_pe1_o_val_o & ~pe1_m6) | ({pe1_pin_val4_i[1:0], 4'h0} & pe1_m6);
                 end
             endcase
-        end
-        if (pe1_tx_drv_en_i) begin
-            if ((pe1_tx0_pin_i < 4'd8) && pe1_own_mask_i[{1'b0, pe1_tx0_pin_i[2:0]}]) begin
-                next_pe1_p_val_o[pe1_tx0_pin_i[2:0]] = pe1_tx0_val_i;
-                next_pe1_p_oe_o[pe1_tx0_pin_i[2:0]]  = pe1_tx0_oe_i;
-            end
-            if (pe1_tx1_en_i && (pe1_tx1_pin_i < 4'd8) && pe1_own_mask_i[{1'b0, pe1_tx1_pin_i[2:0]}]) begin
-                next_pe1_p_val_o[pe1_tx1_pin_i[2:0]] = pe1_tx1_val_i;
-                next_pe1_p_oe_o[pe1_tx1_pin_i[2:0]]  = pe1_tx1_oe_i;
-            end
         end
     end
 

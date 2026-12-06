@@ -109,6 +109,11 @@ module pe_core_ctrl (
     output reg  [3:0]  pin_mask4_o,
     output reg  [3:0]  pin_val4_o,
     output reg         pin_oe_o,
+    output reg         dl_wr_o,
+    output reg  [1:0]  dl_grp_o,
+    output reg  [3:0]  dl_mask4_o,
+    output reg  [3:0]  dl_val4_o,
+    output reg         dl_oe_o,
     output reg  [3:0]  trig_set_mask_o,
     output reg  [3:0]  trig_clr_mask_o,
 
@@ -404,16 +409,17 @@ module pe_core_ctrl (
         pin_mask4_o       = ir_i[9:6];
         pin_val4_o        = ir_i[5:2];
         pin_oe_o          = ir_i[10];
+        dl_wr_o           = 1'b0;
+        dl_grp_o          = dl_pin_args_i[1:0];
+        dl_mask4_o        = dl_pin_args_i[9:6];
+        dl_val4_o         = dl_pin_args_i[5:2];
+        dl_oe_o           = dl_pin_args_i[10];
         trig_set_mask_o   = 4'd0;
         trig_clr_mask_o   = 4'd0;
 
         // Deferred @DEADLINE pin commit fires independently of current instruction
         if (dl_pin_pend_i && (timer_i == deadline_i)) begin
-            pin_wr_o       = 1'b1;
-            pin_oe_o       = dl_pin_args_i[10];
-            pin_mask4_o    = dl_pin_args_i[9:6];
-            pin_val4_o     = dl_pin_args_i[5:2];
-            pin_grp_o      = dl_pin_args_i[1:0];
+            dl_wr_o        = 1'b1;
             dl_pin_clear_o = 1'b1;
         end
 
@@ -519,12 +525,12 @@ module pe_core_ctrl (
                             4'h5: alu_res = val_r1 ^ val_r2;
                             4'h6: alu_res = ~val_r2;
                             4'h7: begin
-                                alu_res     = val_r2 << (ir_i[1:0] + 2'd1);
+                                alu_res     = val_r2 << ({1'b0, ir_i[1:0]} + 3'd1);
                                 flag_c_wr_o = 1'b1;
                                 flag_c_val_o= val_r2[4'd15 - {2'd0, ir_i[1:0]}];
                             end
                             4'h8: begin
-                                alu_res     = val_r2 >> (ir_i[1:0] + 2'd1);
+                                alu_res     = val_r2 >> ({1'b0, ir_i[1:0]} + 3'd1);
                                 flag_c_wr_o = 1'b1;
                                 flag_c_val_o= val_r2[{2'b00, ir_i[1:0]}];
                             end

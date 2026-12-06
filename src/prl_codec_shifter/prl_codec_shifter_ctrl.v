@@ -220,6 +220,8 @@ module prl_codec_shifter_ctrl (
     reg        consumed_pay;
 
     // RX decode work vars
+    reg        rx_eff_active;
+    reg        rx_eff_half;
     reg        dec_ready;
     reg        dec_bit;
     reg        expected_stuff;
@@ -479,25 +481,17 @@ module prl_codec_shifter_ctrl (
             next_rx_active_o    = 1'b0;
             next_rx_wait_edge_o = 1'b0;
         end else begin
+            rx_eff_active = rx_active_i;
+            rx_eff_half   = rx_half_i;
             if (arm_edge_now) begin
                 next_rx_wait_edge_o = 1'b0;
                 next_rx_active_o    = 1'b1;
                 next_rx_half_o      = 1'b0;
+                rx_eff_active       = 1'b1;
+                rx_eff_half         = 1'b0;
             end
 
-            if (rx_cmd_arm_i) begin
-                next_rx_target_m1_o = rx_cmd_nb_m1_i;
-                next_rx_crc_en_o    = rx_cmd_crc_i;
-                next_rx_raw_en_o    = rx_cmd_mode3_i[0];
-                if (rx_cmd_mode3_i[1]) begin
-                    next_rx_wait_edge_o = 1'b1;
-                    next_rx_active_o    = 1'b0;
-                end else begin
-                    next_rx_active_o    = 1'b1;
-                end
-            end
-
-            if (rx_tick && rx_active_i) begin
+            if (rx_tick && rx_eff_active) begin
                 dec_ready = 1'b0;
                 dec_bit   = rx_in_bit_o;
                 if (rx_raw_en_i) begin
@@ -515,7 +509,7 @@ module prl_codec_shifter_ctrl (
                     dec_bit             = (rx_in_bit_o != rx_nrzi_prev_i) ? 1'b1 : 1'b0;
                     next_rx_nrzi_prev_o = rx_in_bit_o;
                 end else begin
-                    if (!rx_half_i) begin
+                    if (!rx_eff_half) begin
                         next_rx_man_first_o = rx_in_bit_o;
                         next_rx_half_o      = 1'b1;
                     end else begin
@@ -580,7 +574,7 @@ module prl_codec_shifter_ctrl (
                             end
                         end
 
-                        if (rx_crc_en_i && !crc_step_en_o) begin
+                        if (!rx_raw_en_i && rx_crc_en_i && !crc_step_en_o) begin
                             crc_step_en_o  = 1'b1;
                             crc_step_bit_o = dec_bit;
                         end
@@ -603,6 +597,19 @@ module prl_codec_shifter_ctrl (
                             next_rx_bit_idx_o = rx_bidx_next;
                         end
                     end
+                end
+            end
+
+            // Execute-stage SHIFT_RX arm runs after codec tick (matches wf_sim step order)
+            if (rx_cmd_arm_i) begin
+                next_rx_target_m1_o = rx_cmd_nb_m1_i;
+                next_rx_crc_en_o    = rx_cmd_crc_i;
+                next_rx_raw_en_o    = rx_cmd_mode3_i[0];
+                if (rx_cmd_mode3_i[1]) begin
+                    next_rx_wait_edge_o = 1'b1;
+                    next_rx_active_o    = 1'b0;
+                end else begin
+                    next_rx_active_o    = 1'b1;
                 end
             end
         end
