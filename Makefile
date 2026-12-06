@@ -42,12 +42,18 @@ lint:
 		test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
 		$(RTL_SRCS)
 	verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc $(RTL_SRCS) src/sram_bb.v
+	verilator --lint-only -Wall -Wno-DECLFILENAME -DSYNTH_FPGA -Isrc \
+		fpga/zybo_z7/zybo_z7_top_level.v \
+		fpga/zybo_z7/zybo_z7_reg.v \
+		fpga/zybo_z7/zybo_z7_ctrl.v \
+		$(RTL_SRCS) src/wf_bram_256x16.v
 
 formal:
 	cd formal && sby -f pin_ownership.sby && sby -f fifo_safety.sby && sby -f reset_safety.sby && sby -f arbiter_liveness.sby
 
 zybo-bit:
-	@echo "Phase 2 target: build Zybo Z7-10 Vivado 2022.1 bitstream in fpga/zybo_z7/"
+	@echo "Build locally with Vivado 2022.1: vivado -mode batch -source fpga/zybo_z7/build_vivado.tcl"
+	@echo "Dry-run HIL runner offline:      $(PYTHON) tools/zybo_hil.py --dry-run"
 
 harden:
 	$(TT_PYTHON) $(TT_TOOL) --pdk $(PDK) --create-user-config

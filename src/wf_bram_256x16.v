@@ -31,20 +31,24 @@ module wf_bram_256x16 (
 );
 
     reg [15:0] mem [0:255];
-    reg [15:0] next_word;
     integer i;
 
     always @(posedge A_CLK) begin
-        if (A_MEN && A_WEN) begin
-            for (i = 0; i < 16; i = i + 1) begin
-                next_word[i] = A_BM[i] ? A_DIN[i] : mem[A_ADDR][i];
+        if (A_MEN) begin
+            if (A_WEN) begin
+                for (i = 0; i < 16; i = i + 1) begin
+                    if (A_BM[i]) begin
+                        mem[A_ADDR][i] <= A_DIN[i];
+                        if (A_REN) begin
+                            A_DOUT[i] <= A_DIN[i];
+                        end
+                    end else if (A_REN) begin
+                        A_DOUT[i] <= mem[A_ADDR][i];
+                    end
+                end
+            end else if (A_REN) begin
+                A_DOUT <= mem[A_ADDR];
             end
-            mem[A_ADDR] <= next_word;
-            if (A_REN) begin
-                A_DOUT <= next_word;
-            end
-        end else if (A_MEN && A_REN) begin
-            A_DOUT <= mem[A_ADDR];
         end
     end
 
