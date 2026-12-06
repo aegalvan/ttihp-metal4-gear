@@ -23,12 +23,22 @@ test-rtl:
 test-verilator:
 	$(MAKE) -C test SIM=verilator
 
+RTL_SRCS := \
+	src/tt_um_wireforge.v \
+	src/host_spi/host_spi_top_level.v src/host_spi/host_spi_reg.v src/host_spi/host_spi_ctrl.v \
+	src/pmem_arbiter/pmem_arbiter_top_level.v src/pmem_arbiter/pmem_arbiter_reg.v src/pmem_arbiter/pmem_arbiter_ctrl.v \
+	src/pin_matrix/pin_matrix_top_level.v src/pin_matrix/pin_matrix_reg.v src/pin_matrix/pin_matrix_ctrl.v \
+	src/crc32_prog/crc32_prog_top_level.v src/crc32_prog/crc32_prog_reg.v src/crc32_prog/crc32_prog_ctrl.v \
+	src/prl_codec_shifter/prl_codec_shifter_top_level.v src/prl_codec_shifter/prl_codec_shifter_reg.v src/prl_codec_shifter/prl_codec_shifter_ctrl.v \
+	src/pe_core/pe_core_top_level.v src/pe_core/pe_core_reg.v src/pe_core/pe_core_ctrl.v \
+	src/trace_unit/trace_unit_top_level.v src/trace_unit/trace_unit_reg.v src/trace_unit/trace_unit_ctrl.v
+
 lint:
 	verilator --lint-only --no-timing -Wall -Wno-DECLFILENAME -Wno-TIMESCALEMOD -Wno-STMTDLY -Wno-UNUSEDSIGNAL -Wno-UNDRIVEN -Isrc -DSIM -DFUNCTIONAL \
 		test/sram_model/RM_IHPSG13_1P_256x16_c2_bm_bist.v \
 		test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
-		src/tt_um_wireforge.v
-	verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc src/tt_um_wireforge.v src/sram_bb.v
+		$(RTL_SRCS)
+	verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc $(RTL_SRCS) src/sram_bb.v
 
 formal:
 	@echo "Phase 2 target: run SymbiYosys proofs in formal/*.sby"
@@ -43,9 +53,11 @@ harden:
 	$(TT_PYTHON) $(TT_TOOL) --pdk $(PDK) --print-stats
 	$(TT_PYTHON) $(TT_TOOL) --pdk $(PDK) --create-tt-submission
 
+GL_PDK_ROOT := $(if $(wildcard $(PDK_ROOT)/$(PDK)/libs.ref),$(PDK_ROOT),$(shell ls -d $(PDK_ROOT)/ciel/ihp-sg13/versions/* 2>/dev/null | tail -n 1))
+
 test-gl:
 	cp runs/wokwi/final/nl/tt_um_wireforge.nl.v test/gate_level_netlist.v
-	$(MAKE) -C test GATES=yes SIM=icarus
+	PDK_ROOT=$(GL_PDK_ROOT) $(MAKE) -C test GATES=yes SIM=icarus
 
 clean:
 	$(MAKE) -C test clean

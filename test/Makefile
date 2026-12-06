@@ -5,7 +5,30 @@ FST ?= -fst
 TOPLEVEL_LANG ?= verilog
 TEST_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 SRC_DIR := $(abspath $(TEST_DIR)/../src)
-PROJECT_SOURCES = tt_um_wireforge.v sram_bb.v
+PROJECT_SOURCES = \
+	tt_um_wireforge.v \
+	sram_bb.v \
+	host_spi/host_spi_top_level.v \
+	host_spi/host_spi_reg.v \
+	host_spi/host_spi_ctrl.v \
+	pmem_arbiter/pmem_arbiter_top_level.v \
+	pmem_arbiter/pmem_arbiter_reg.v \
+	pmem_arbiter/pmem_arbiter_ctrl.v \
+	pin_matrix/pin_matrix_top_level.v \
+	pin_matrix/pin_matrix_reg.v \
+	pin_matrix/pin_matrix_ctrl.v \
+	crc32_prog/crc32_prog_top_level.v \
+	crc32_prog/crc32_prog_reg.v \
+	crc32_prog/crc32_prog_ctrl.v \
+	prl_codec_shifter/prl_codec_shifter_top_level.v \
+	prl_codec_shifter/prl_codec_shifter_reg.v \
+	prl_codec_shifter/prl_codec_shifter_ctrl.v \
+	pe_core/pe_core_top_level.v \
+	pe_core/pe_core_reg.v \
+	pe_core/pe_core_ctrl.v \
+	trace_unit/trace_unit_top_level.v \
+	trace_unit/trace_unit_reg.v \
+	trace_unit/trace_unit_ctrl.v
 
 # Behavioral model of the IHP SRAM macro (RTL and gate level simulation).
 SRAM_MODEL = $(TEST_DIR)/sram_model/RM_IHPSG13_1P_256x16_c2_bm_bist.v $(TEST_DIR)/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v
