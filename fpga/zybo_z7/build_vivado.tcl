@@ -1,6 +1,6 @@
 # Vivado 2022.1 Non-Project/Project Batch Build Script for WireForge on Zybo Z7-10
-# Usage (run from repo root or fpga/zybo_z7):
-#   vivado -mode batch -source fpga/zybo_z7/build_vivado.tcl
+# Usage (PowerShell, run from repo root or fpga/zybo_z7):
+#   & 'C:\Xilinx\Vivado\2022.1\bin\vivado.bat' -mode batch -source fpga/zybo_z7/build_vivado.tcl
 
 set script_dir [file dirname [file normalize [info script]]]
 set repo_root  [file normalize "$script_dir/../.."]

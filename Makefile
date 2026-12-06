@@ -52,7 +52,7 @@ formal:
 	cd formal && sby -f pin_ownership.sby && sby -f fifo_safety.sby && sby -f reset_safety.sby && sby -f arbiter_liveness.sby
 
 zybo-bit:
-	@echo "Build locally with Vivado 2022.1: vivado -mode batch -source fpga/zybo_z7/build_vivado.tcl"
+	@echo "Build locally with Vivado 2022.1 (PowerShell): & 'C:\Xilinx\Vivado\2022.1\bin\vivado.bat' -mode batch -source fpga/zybo_z7/build_vivado.tcl"
 	@echo "Dry-run HIL runner offline:      $(PYTHON) tools/zybo_hil.py --dry-run"
 
 harden:

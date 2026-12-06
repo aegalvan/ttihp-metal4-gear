@@ -56,6 +56,6 @@ flowchart TD
 
 Run locally on a workstation with Vivado 2022.1 installed:
 
-1. `vivado -mode batch -source fpga/zybo_z7/build_vivado.tcl`
+1. `& 'C:\Xilinx\Vivado\2022.1\bin\vivado.bat' -mode batch -source fpga/zybo_z7/build_vivado.tcl`
 2. Inspect `fpga/zybo_z7/vivado_proj/timing_summary.rpt` (confirm zero WNS/TNS violations at 60 MHz) and `utilization.rpt`.
 3. Outputs generated in `fpga/zybo_z7/`: `zybo_z7_board_top.bit` and `wf_zybo_z7_10.xsa`.
