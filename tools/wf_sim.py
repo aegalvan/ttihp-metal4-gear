@@ -144,7 +144,7 @@ class ProtocolEngine:
         self.deadline: int = 0
         self.stall_cyc: int = 0
         self.wait_ev: Optional[Tuple[WaitEv, int, bool]] = None
-        self.wait_pmem: Optional[Tuple[str, int, int, int, int]] = None  # ('LD'|'ST', r, addr, post_inc, ra)
+        self.wait_pmem: Optional[Tuple[str, int, int, int, int, int]] = None  # ('LD'|'ST', r, addr, post_inc, ra, lat_rem)
         self.wait_rx_pop: Optional[RxWait] = None
 
         # Pin outputs owned by this PE
@@ -606,6 +606,7 @@ class WireForgeSim:
             pe.imem[i] = words[i] if i < len(words) else 0
         pe.pc = 0
         pe.halted = start_halted
+        pe.stall_cyc = 0 if start_halted else 2  # 2-cycle registered SRAM startup refill
 
     def _read_pin(self, pin_id: int) -> int:
         if pin_id < 8:
@@ -684,11 +685,12 @@ class WireForgeSim:
             if self._pat_hit(pe):
                 pe.status |= (1 << 4)
 
-        # 4. Deterministic PMEM Round-Robin Arbiter (1 grant per cycle among pending PEs)
+        # 4. Deterministic PMEM Round-Robin Arbiter (1 grant per cycle when bus is free)
         pmem_granted: Optional[int] = None
         for offset in range(2):
             idx = (self._rr_ptr + offset) & 1
-            if self.pes[idx].wait_pmem is not None:
+            wp = self.pes[idx].wait_pmem
+            if wp is not None and wp[5] == 0:
                 pmem_granted = idx
                 self._rr_ptr = (idx + 1) & 1
                 break
@@ -739,15 +741,25 @@ class WireForgeSim:
         if pe.halted:
             return
 
-        # Handle PMEM arbiter wait
+        # Handle PMEM arbiter wait (ST completes on grant; LD takes 2 additional cycles for registered SRAM)
         if pe.wait_pmem is not None:
+            kind, r, addr, post_inc, ra, lat_rem = pe.wait_pmem
+            if lat_rem > 0:
+                if lat_rem == 1:
+                    pe.regs[r] = self.pmem[addr & 0x1FF] & 0xFFFF
+                    if post_inc:
+                        pe.regs[ra] = (pe.regs[ra] + 1) & 0xFFFF
+                    pe.wait_pmem = None
+                    pe.pc = (pe.pc + 1) & 0xFF
+                else:
+                    pe.wait_pmem = (kind, r, addr, post_inc, ra, lat_rem - 1)
+                return
             if not pmem_grant:
                 return
-            kind, r, addr, post_inc, ra = pe.wait_pmem
             if kind == "LD":
-                pe.regs[r] = self.pmem[addr & 0x1FF] & 0xFFFF
-            else:
-                self.pmem[addr & 0x1FF] = pe.regs[r] & 0xFFFF
+                pe.wait_pmem = (kind, r, addr, post_inc, ra, 2)
+                return
+            self.pmem[addr & 0x1FF] = pe.regs[r] & 0xFFFF
             if post_inc:
                 pe.regs[ra] = (pe.regs[ra] + 1) & 0xFFFF
             pe.wait_pmem = None
@@ -846,7 +858,7 @@ class WireForgeSim:
             elif sub == SysSub.RET:
                 if pe.call_stack:
                     pe.pc = pe.call_stack.pop()
-                    pe.stall_cyc = 1
+                    pe.stall_cyc = 2
                     return
 
         elif op == Op.ALU_RR:
@@ -928,7 +940,7 @@ class WireForgeSim:
             ra = f["ra"]
             addr = (pe.regs[ra] + f["off5"]) & 0x1FF
             kind = "LD" if op == Op.PMEM_LD else "ST"
-            pe.wait_pmem = (kind, f["r"], addr, f["post_inc"], ra)
+            pe.wait_pmem = (kind, f["r"], addr, f["post_inc"], ra, 0)
             return
 
         elif op == Op.PIN_SET:
@@ -1025,24 +1037,24 @@ class WireForgeSim:
             sub2, tgt8 = f["sub2"], f["tgt8"]
             if sub2 == CtrlJSub.JMP:
                 pe.pc = tgt8
-                pe.stall_cyc = 1
+                pe.stall_cyc = 2
                 return
             if sub2 == CtrlJSub.CALL:
                 if len(pe.call_stack) < 4:
                     pe.call_stack.append(next_pc)
                 pe.pc = tgt8
-                pe.stall_cyc = 1
+                pe.stall_cyc = 2
                 return
             if sub2 == CtrlJSub.JMP_IND:
                 pe.pc = pe.regs[tgt8 & 0x7] & 0xFF
-                pe.stall_cyc = 1
+                pe.stall_cyc = 2
                 return
             if sub2 == CtrlJSub.LOOP_END:
                 cnt = pe.csrs.get(CSR.LOOP_CNT, 0)
                 if cnt > 1:
                     pe.csrs[CSR.LOOP_CNT] = cnt - 1
                     pe.pc = tgt8
-                    pe.stall_cyc = 1
+                    pe.stall_cyc = 2
                     return
 
         elif op == Op.BR_COND:
@@ -1086,7 +1098,7 @@ class WireForgeSim:
 
             if take:
                 pe.pc = tgt8
-                pe.stall_cyc = 1
+                pe.stall_cyc = 2
                 return
 
         pe.pc = next_pc

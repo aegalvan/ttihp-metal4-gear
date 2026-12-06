@@ -560,7 +560,9 @@ def verify_wcet(
             raise ValueError(f"PC {pc} ({d.mnemonic}): blocking SHIFT with blk=1 inside deterministic WCET slice")
 
         if op in (Op.PMEM_LD, Op.PMEM_ST):
-            return [(pc + 1, 1, pmem_worst_cyc)] if pc + 1 < n else []
+            best = 3 if op == Op.PMEM_LD else 1
+            worst = (pmem_worst_cyc + 2) if op == Op.PMEM_LD else pmem_worst_cyc
+            return [(pc + 1, best, worst)] if pc + 1 < n else []
 
         if op == Op.TIME_OP and d.fields["sub3"] == TimeSub.WAIT_CYC:
             cyc = d.fields["imm6"] + 1
@@ -570,18 +572,18 @@ def verify_wcet(
             sub2 = d.fields["sub2"]
             tgt = d.fields["tgt8"]
             if sub2 == CtrlJSub.JMP:
-                return [(tgt, 2, 2)]
+                return [(tgt, 3, 3)]
             if sub2 == CtrlJSub.CALL:
-                return [(tgt, 2, 2)]
-            # LOOP_END: may branch back (2 cyc) or fall through (1 cyc)
-            out = [(tgt, 2, 2)]
+                return [(tgt, 3, 3)]
+            # LOOP_END: may branch back (3 cyc) or fall through (1 cyc)
+            out = [(tgt, 3, 3)]
             if pc + 1 < n:
                 out.append((pc + 1, 1, 1))
             return out
 
         if op == Op.BR_COND:
             tgt = d.fields["tgt8"]
-            out = [(tgt, 2, 2)]
+            out = [(tgt, 3, 3)]
             if pc + 1 < n:
                 out.append((pc + 1, 1, 1))
             return out

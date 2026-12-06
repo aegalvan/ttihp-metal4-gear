@@ -94,12 +94,12 @@ class TestWireForgeToolchain(unittest.TestCase):
         p.label("byte_done")
         p.halt()
 
-        ok = verify_wcet(p, "byte_iter", "byte_done", max_cycles=10, pmem_worst_cyc=4)
+        ok = verify_wcet(p, "byte_iter", "byte_done", max_cycles=12, pmem_worst_cyc=4)
         self.assertTrue(ok.passed, ok.format_report())
-        self.assertEqual(ok.wcet_cycles, 8)  # 4 + 1 + 1 + 1(not taken) + 1 = 8 vs 4+1+1+2 = 8
-        self.assertEqual(ok.bcet_cycles, 5)  # 1 + 1 + 1 + 2 = 5
+        self.assertEqual(ok.wcet_cycles, 11)  # 6 (PMEM_LD worst) + 1 + 1 + 3 (taken BR_COND) vs 6+1+1+1+1=10
+        self.assertEqual(ok.bcet_cycles, 7)   # 3 (PMEM_LD best) + 1 + 1 + 1 + 1 = 7
 
-        fail = verify_wcet(p, "byte_iter", "byte_done", max_cycles=6, pmem_worst_cyc=4)
+        fail = verify_wcet(p, "byte_iter", "byte_done", max_cycles=9, pmem_worst_cyc=4)
         self.assertFalse(fail.passed)
 
     def test_dual_pe_uart_loopback_and_ascii_vcd(self) -> None:
