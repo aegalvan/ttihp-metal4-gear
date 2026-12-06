@@ -44,7 +44,7 @@ lint:
 	verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc $(RTL_SRCS) src/sram_bb.v
 
 formal:
-	@echo "Phase 2 target: run SymbiYosys proofs in formal/*.sby"
+	cd formal && sby -f pin_ownership.sby && sby -f fifo_safety.sby && sby -f reset_safety.sby && sby -f arbiter_liveness.sby
 
 zybo-bit:
 	@echo "Phase 2 target: build Zybo Z7-10 Vivado 2022.1 bitstream in fpga/zybo_z7/"

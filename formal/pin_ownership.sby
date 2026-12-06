@@ -1,0 +1,19 @@
+[options]
+mode prove
+depth 6
+
+[engines]
+smtbmc boolector
+
+[script]
+read -formal pin_matrix_ctrl.v
+read -formal pin_matrix_reg.v
+read -formal pin_matrix_top_level.v
+read -formal -sv pin_ownership_fv.v
+prep -top pin_ownership_fv
+
+[files]
+../src/pin_matrix/pin_matrix_ctrl.v
+../src/pin_matrix/pin_matrix_reg.v
+../src/pin_matrix/pin_matrix_top_level.v
+pin_ownership_fv.v

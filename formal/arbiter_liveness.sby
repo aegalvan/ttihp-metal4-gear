@@ -1,0 +1,19 @@
+[options]
+mode prove
+depth 6
+
+[engines]
+smtbmc boolector
+
+[script]
+read -formal pmem_arbiter_ctrl.v
+read -formal pmem_arbiter_reg.v
+read -formal pmem_arbiter_top_level.v
+read -formal -sv arbiter_liveness_fv.v
+prep -top arbiter_liveness_fv
+
+[files]
+../src/pmem_arbiter/pmem_arbiter_ctrl.v
+../src/pmem_arbiter/pmem_arbiter_reg.v
+../src/pmem_arbiter/pmem_arbiter_top_level.v
+arbiter_liveness_fv.v

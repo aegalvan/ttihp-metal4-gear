@@ -1,0 +1,19 @@
+[options]
+mode prove
+depth 6
+
+[engines]
+smtbmc boolector
+
+[script]
+read -formal prl_codec_shifter_ctrl.v
+read -formal prl_codec_shifter_reg.v
+read -formal prl_codec_shifter_top_level.v
+read -formal -sv fifo_safety_fv.v
+prep -top fifo_safety_fv
+
+[files]
+../src/prl_codec_shifter/prl_codec_shifter_ctrl.v
+../src/prl_codec_shifter/prl_codec_shifter_reg.v
+../src/prl_codec_shifter/prl_codec_shifter_top_level.v
+fifo_safety_fv.v

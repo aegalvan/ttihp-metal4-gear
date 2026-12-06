@@ -1,0 +1,59 @@
+[options]
+mode bmc
+depth 4
+
+[engines]
+smtbmc boolector
+
+[script]
+read -formal wf_bram_256x16.v
+read -formal host_spi_ctrl.v
+read -formal host_spi_reg.v
+read -formal host_spi_top_level.v
+read -formal pmem_arbiter_ctrl.v
+read -formal pmem_arbiter_reg.v
+read -formal pmem_arbiter_top_level.v
+read -formal pin_matrix_ctrl.v
+read -formal pin_matrix_reg.v
+read -formal pin_matrix_top_level.v
+read -formal crc32_prog_ctrl.v
+read -formal crc32_prog_reg.v
+read -formal crc32_prog_top_level.v
+read -formal prl_codec_shifter_ctrl.v
+read -formal prl_codec_shifter_reg.v
+read -formal prl_codec_shifter_top_level.v
+read -formal pe_core_ctrl.v
+read -formal pe_core_reg.v
+read -formal pe_core_top_level.v
+read -formal trace_unit_ctrl.v
+read -formal trace_unit_reg.v
+read -formal trace_unit_top_level.v
+read -formal -DSYNTH_FPGA tt_um_wireforge.v
+read -formal -sv reset_safety_fv.v
+prep -top reset_safety_fv
+
+[files]
+../src/wf_bram_256x16.v
+../src/host_spi/host_spi_ctrl.v
+../src/host_spi/host_spi_reg.v
+../src/host_spi/host_spi_top_level.v
+../src/pmem_arbiter/pmem_arbiter_ctrl.v
+../src/pmem_arbiter/pmem_arbiter_reg.v
+../src/pmem_arbiter/pmem_arbiter_top_level.v
+../src/pin_matrix/pin_matrix_ctrl.v
+../src/pin_matrix/pin_matrix_reg.v
+../src/pin_matrix/pin_matrix_top_level.v
+../src/crc32_prog/crc32_prog_ctrl.v
+../src/crc32_prog/crc32_prog_reg.v
+../src/crc32_prog/crc32_prog_top_level.v
+../src/prl_codec_shifter/prl_codec_shifter_ctrl.v
+../src/prl_codec_shifter/prl_codec_shifter_reg.v
+../src/prl_codec_shifter/prl_codec_shifter_top_level.v
+../src/pe_core/pe_core_ctrl.v
+../src/pe_core/pe_core_reg.v
+../src/pe_core/pe_core_top_level.v
+../src/trace_unit/trace_unit_ctrl.v
+../src/trace_unit/trace_unit_reg.v
+../src/trace_unit/trace_unit_top_level.v
+../src/tt_um_wireforge.v
+reset_safety_fv.v
