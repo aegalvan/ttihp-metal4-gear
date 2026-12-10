@@ -10,9 +10,12 @@ import time
 from typing import Dict, List, Optional
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-if SCRIPT_DIR not in sys.path:
-    sys.path.insert(0, SCRIPT_DIR)
+ROOT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+for _p in (SCRIPT_DIR, ROOT_DIR):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
+import firmware as fw  # noqa: E402
 from wf_asm import Program, R0, R1  # noqa: E402
 from wf_isa import CSR, PinGroup  # noqa: E402
 
@@ -184,9 +187,109 @@ class ZyboHilClient:
     def debug_read(self, reg_sel: int) -> int:
         return self.spi_rw(CMD_DBG_RD, 0, reg_sel & 0xFF, 0)
 
+    def read_pmem_word(self, pmem_addr: int) -> int:
+        bank = BANK_PMEM_LO if pmem_addr < 256 else BANK_PMEM_HI
+        return self.read_word(bank, pmem_addr & 0xFF)
+
+
+DEMO_CHOICES = ("uart", "spi", "i2c", "usb", "canfd", "sniffer")
+
+
+def build_demo_programs(demo: str) -> tuple[list[int], list[int]]:
+    """Build dual-PE IMEM images for the named Phase 3 protocol demo."""
+    if demo == "uart":
+        return (
+            fw.build_uart_tx(msg=b"WF").assemble(),
+            fw.build_uart_rx(nbytes=2).assemble(),
+        )
+    if demo == "spi":
+        return (
+            fw.build_spi_controller(mode=0, tx_bytes=[0xA5, 0x3C], half_cyc=8).assemble(),
+            fw.build_spi_target(mode=0, tx_bytes=[0x5A, 0xC3]).assemble(),
+        )
+    if demo == "i2c":
+        return (
+            fw.build_i2c_controller(addr7=0x52, data_byte=0xA5, half_cyc=12).assemble(),
+            fw.build_i2c_target(own_addr7=0x52, stretch_cyc=32, pmem_base=0x22).assemble(),
+        )
+    if demo == "usb":
+        return (
+            fw.build_usb_fs_host_tx(addr7=0x15, endp4=0x2, payload=b"\xFF\x7E").assemble(),
+            fw.build_usb_fs_device_rx().assemble(),
+        )
+    if demo == "canfd":
+        tx_prog, _ = fw.build_can_fd_tx(arb_id11=0x123, payload=b"\xA5\x5A", crc_mode=17)
+        return (
+            tx_prog.assemble(),
+            fw.build_can_fd_contender(arb_id11=0x127).assemble(),
+        )
+    if demo == "sniffer":
+        return (
+            fw.build_sniffer_target_tx().assemble(),
+            fw.build_sniffer_trigger_pe(pmem_word_base=0x80).assemble(),
+        )
+    raise ValueError(f"Unknown demo '{demo}'")
+
+
+def run_demo(client: ZyboHilClient, demo: str, timeout_s: float = 2.0) -> Dict[str, object]:
+    """Reset chip, bootload dual-PE demo over Host SPI, wait for halt, and read results."""
+    w0, w1 = build_demo_programs(demo)
+    client.reset_pulse()
+    cid = client.read_chip_id()
+    if cid != CHIP_ID_EXPECTED:
+        raise RuntimeError(f"Unexpected CHIP_ID=0x{cid:04X}")
+
+    client.load_program(0, w0, verify=True)
+    client.load_program(1, w1, verify=True)
+    client.start_pes(pe0=True, pe1=True, trace_arm=False)
+
+    deadline = time.monotonic() + timeout_s
+    st = client.debug_read(0x00)
+    while (st & 0x3) != 0x3:
+        if time.monotonic() >= deadline:
+            pc = client.debug_read(0x01)
+            raise TimeoutError(f"Demo '{demo}' timed out waiting for halt (st=0x{st:04X}, pc=0x{pc:04X})")
+        time.sleep(0.01)
+        st = client.debug_read(0x00)
+
+    mbox0 = client.debug_read(0x02)
+    mbox1 = client.debug_read(0x03)
+    res: Dict[str, object] = {
+        "demo": demo,
+        "imem0_words": len(w0),
+        "imem1_words": len(w1),
+        "status": f"0x{st:04X}",
+        "pe0_mailbox": f"0x{mbox0:04X}",
+        "pe1_mailbox": f"0x{mbox1:04X}",
+    }
+    if demo == "uart":
+        res["rx_bytes"] = [chr(client.read_pmem_word(i) & 0xFF) for i in range(2)]
+    elif demo == "spi":
+        res["ctrl_rx"] = [hex(client.read_pmem_word(i)) for i in range(2)]
+        res["targ_rx"] = [hex(client.read_pmem_word(0x10 + i)) for i in range(2)]
+    elif demo == "i2c":
+        res["targ_pmem"] = hex(client.read_pmem_word(0x22))
+    elif demo == "usb":
+        res["tx_crc5"] = hex(client.read_pmem_word(0x30))
+        res["tx_crc16"] = hex(client.read_pmem_word(0x31))
+        res["ack_pid"] = hex(client.read_pmem_word(0x32))
+        res["rx_data16"] = hex(client.read_pmem_word(0x37))
+    elif demo == "canfd":
+        crc_lo = client.read_pmem_word(0x40)
+        crc_hi = client.read_pmem_word(0x41)
+        res["hw_crc17"] = hex(crc_lo | (crc_hi << 16))
+    elif demo == "sniffer":
+        wr_off = client.debug_read(0x04)
+        res["trace_words"] = wr_off
+        res["rle_events"] = [
+            (f"+{(w >> 8) & 0xFF}", f"P=0x{w & 0xFF:02X}")
+            for w in (client.read_pmem_word(0x80 + i) for i in range(min(wr_off, 8)))
+        ]
+    return res
+
 
 def run_dry_run_selftest() -> None:
-    """Assemble a tiny WireForge-16 program via wf_asm and verify all HIL SPI frames."""
+    """Assemble tiny + all Phase 3 demos via wf_asm/firmware and verify HIL SPI frames."""
     p = Program("zybo_selftest")
     (
         p.movi(R0, 0x1234)
@@ -208,8 +311,15 @@ def run_dry_run_selftest() -> None:
     assert (status & 0x01) == 0, f"PE0 expected running, got status=0x{status:04X}"
     r0_val = client.debug_read(0x10)
     assert r0_val == 0x1234
+
+    for demo in DEMO_CHOICES:
+        w0, w1 = build_demo_programs(demo)
+        assert len(w0) <= 256 and len(w1) <= 256, f"Demo '{demo}' exceeds 256 words"
+        client.load_program(0, w0, verify=True)
+        client.load_program(1, w1, verify=True)
+
     print(
-        f"Zybo HIL --dry-run PASS: assembled {len(words)} words, "
+        f"Zybo HIL --dry-run PASS: assembled {len(words)} words + {len(DEMO_CHOICES)} Phase 3 demos, "
         f"CHIP_ID=0x{cid:04X}, verified {len(client.tr.tx_log)} UART/SPI frames."
     )
 
@@ -217,8 +327,9 @@ def run_dry_run_selftest() -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="WireForge Zybo Z7-10 HIL Runner")
     parser.add_argument("--dry-run", action="store_true", help="Run protocol/SPI packing self-test offline")
-    parser.add_argument("--port", help="Serial port (e.g. COM4 or /dev/ttyUSB1)")
+    parser.add_argument("--port", help="Serial port (e.g. COM9 or /dev/ttyUSB1)")
     parser.add_argument("--baud", type=int, default=115200, help="UART baud rate (default: 115200)")
+    parser.add_argument("--demo", choices=DEMO_CHOICES, help="Load and execute a Phase 3 dual-PE demo on Zybo")
     args = parser.parse_args(argv)
 
     if args.dry_run:
@@ -232,12 +343,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         client = ZyboHilClient(tr)
         print("Ping:", client.ping())
-        client.reset_pulse()
-        cid = client.read_chip_id()
-        print(f"WireForge CHIP_ID = 0x{cid:04X} (expected 0x{CHIP_ID_EXPECTED:04X})")
-        if cid != CHIP_ID_EXPECTED:
-            return 1
-        print("Status:", tr.exchange("STAT"))
+        if args.demo:
+            info = run_demo(client, args.demo)
+            print(f"Demo {args.demo} result:", info)
+        else:
+            client.reset_pulse()
+            cid = client.read_chip_id()
+            print(f"WireForge CHIP_ID = 0x{cid:04X} (expected 0x{CHIP_ID_EXPECTED:04X})")
+            if cid != CHIP_ID_EXPECTED:
+                return 1
+            print("Status:", tr.exchange("STAT"))
     finally:
         tr.close()
     return 0
