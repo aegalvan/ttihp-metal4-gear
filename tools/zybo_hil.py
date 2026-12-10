@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
 from typing import Dict, List, Optional
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -119,6 +120,8 @@ class SerialZyboTransport:
                 "pyserial is required for hardware runs: pip install pyserial"
             ) from exc
         self._ser = serial.Serial(port=port, baudrate=baud, timeout=timeout)
+        time.sleep(0.05)
+        self._ser.reset_input_buffer()
 
     def exchange(self, line: str) -> str:
         self._ser.write((line.strip() + "\n").encode("ascii"))

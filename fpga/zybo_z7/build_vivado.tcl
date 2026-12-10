@@ -78,6 +78,8 @@ if {[llength $zybo_boards] > 0} {
 }
 
 set_property -dict [list \
+    CONFIG.PCW_PRESET_BANK0_VOLTAGE {LVCMOS 3.3V} \
+    CONFIG.PCW_PRESET_BANK1_VOLTAGE {LVCMOS 1.8V} \
     CONFIG.PCW_USE_M_AXI_GP0 {0} \
     CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {60.0} \
     CONFIG.PCW_EN_CLK0_PORT {1} \
