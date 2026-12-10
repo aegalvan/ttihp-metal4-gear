@@ -25,6 +25,15 @@ def _cfg_can_crc(p: Program, crc_mode: int) -> None:
         raise ValueError(f"Unsupported CAN CRC width: {crc_mode} (expected 15, 17, or 21)")
 
 
+def _wait_cycles(p: Program, cycles: int) -> None:
+    """Emit minimal sequence of wait_cyc(<=64) instructions for delays > 64 cycles."""
+    rem = max(0, cycles)
+    while rem > 0:
+        step = min(64, rem)
+        p.wait_cyc(step)
+        rem -= step
+
+
 def _emit_pret_arbitration(
     p: Program, arb_id11: int, arb_div: int, sync_rx_crc: bool
 ) -> None:
@@ -64,13 +73,13 @@ def _emit_pret_arbitration(
         else:
             p.pin_set(PinGroup.P_LO, 0x1, 0x0, oe=0)  # Recessive 1 (open-drain release)
             p.dl_add_r(R7)
-            p.wait_cyc(max(1, half - 3))
+            _wait_cycles(p, max(1, half - 3))
             p.pin_rd(R2, PinRdSrc.P_IN, 0x1)
             p.br_eq("arb_lost")
         if sync_rx_crc and bit_idx == 11:
             # Ensure we are past mid-bit 11 (11.5 * arb_div) so SHIFT_RX has pushed all 12 bits
             if b == 0:
-                p.wait_cyc(half + 2)
+                _wait_cycles(p, half + 2)
             else:
                 p.wait_cyc(3)
             # Push [RRS=0, IDE=0, FDF=1, res=0, BRS=1] = 0x05 while TX NCO aligns at exact bit 12!
@@ -119,8 +128,7 @@ def build_can_fd_tx(
 
     # 2. Wait for Control+BRS [RRS, IDE, FDF, res, BRS] TX finish, hold BRS full arb_div, then switch BIT_DIV_INT = data_div!
     p.wait_tx_empty()
-    if arb_div > 14:
-        p.wait_cyc(arb_div - 14)
+    _wait_cycles(p, max(0, arb_div - data_div - 4))
     p.movi(R6, data_div).csr_wr(R6, CSR.BIT_DIV_INT)
     p.nco_rst()
 

@@ -218,10 +218,12 @@ def build_demo_programs(demo: str) -> tuple[list[int], list[int]]:
             fw.build_usb_fs_device_rx().assemble(),
         )
     if demo == "canfd":
-        tx_prog, _ = fw.build_can_fd_tx(arb_id11=0x123, payload=b"\xA5\x5A", crc_mode=17)
+        tx_prog, _ = fw.build_can_fd_tx(
+            arb_id11=0x123, payload=b"\xA5\x5A", arb_div=120, data_div=30, crc_mode=17
+        )
         return (
             tx_prog.assemble(),
-            fw.build_can_fd_contender(arb_id11=0x127).assemble(),
+            fw.build_can_fd_contender(arb_id11=0x127, arb_div=120).assemble(),
         )
     if demo == "sniffer":
         return (
