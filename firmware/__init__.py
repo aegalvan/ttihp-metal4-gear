@@ -1,7 +1,14 @@
 """WireForge-16 v2 Phase 3 Protocol Firmware Library."""
 
 from .can_fd import build_can_fd_contender, build_can_fd_tx
+from .eth_10base_t import (
+    build_eth_10base_t_rx,
+    build_eth_10base_t_tx,
+    build_eth_frame_words,
+    eth_fcs32,
+)
 from .i2c import build_i2c_controller, build_i2c_target
+from .i3c_sdr import build_i3c_controller, build_i3c_target
 from .re_sniffer_mitm import (
     build_mitm_injector_pe,
     build_mitm_snoop_pe,
@@ -34,4 +41,10 @@ __all__ = [
     "build_sniffer_trigger_pe",
     "build_mitm_snoop_pe",
     "build_mitm_injector_pe",
+    "build_i3c_controller",
+    "build_i3c_target",
+    "build_eth_frame_words",
+    "eth_fcs32",
+    "build_eth_10base_t_tx",
+    "build_eth_10base_t_rx",
 ]

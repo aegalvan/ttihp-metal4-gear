@@ -191,12 +191,16 @@ class ZyboHilClient:
         bank = BANK_PMEM_LO if pmem_addr < 256 else BANK_PMEM_HI
         return self.read_word(bank, pmem_addr & 0xFF)
 
+    def write_pmem_word(self, pmem_addr: int, data16: int) -> None:
+        bank = BANK_PMEM_LO if pmem_addr < 256 else BANK_PMEM_HI
+        self.write_word(bank, pmem_addr & 0xFF, data16 & 0xFFFF)
 
-DEMO_CHOICES = ("uart", "spi", "i2c", "usb", "canfd", "sniffer")
+
+DEMO_CHOICES = ("uart", "spi", "i2c", "usb", "canfd", "sniffer", "i3c", "eth10")
 
 
 def build_demo_programs(demo: str) -> tuple[list[int], list[int]]:
-    """Build dual-PE IMEM images for the named Phase 3 protocol demo."""
+    """Build dual-PE IMEM images for the named protocol demo."""
     if demo == "uart":
         return (
             fw.build_uart_tx(msg=b"WF").assemble(),
@@ -230,6 +234,19 @@ def build_demo_programs(demo: str) -> tuple[list[int], list[int]]:
             fw.build_sniffer_target_tx().assemble(),
             fw.build_sniffer_trigger_pe(pmem_word_base=0x80).assemble(),
         )
+    if demo == "i3c":
+        return (
+            fw.build_i3c_controller(
+                dyn_addr7=0x2A, data_bytes=(0xA5, 0x5B), half_cyc_od=40, half_cyc_pp=8
+            ).assemble(),
+            fw.build_i3c_target(dyn_addr7=0x2A, num_bytes=2, pmem_base=0x34).assemble(),
+        )
+    if demo == "eth10":
+        _, words = fw.build_eth_frame_words()
+        return (
+            fw.build_eth_10base_t_tx(num_words=len(words)).assemble(),
+            fw.build_eth_10base_t_rx(num_words=len(words), pmem_base=0x70).assemble(),
+        )
     raise ValueError(f"Unknown demo '{demo}'")
 
 
@@ -243,6 +260,10 @@ def run_demo(client: ZyboHilClient, demo: str, timeout_s: float = 2.0) -> Dict[s
 
     client.load_program(0, w0, verify=True)
     client.load_program(1, w1, verify=True)
+    if demo == "eth10":
+        _, eth_words = fw.build_eth_frame_words()
+        for i, word in enumerate(eth_words):
+            client.write_pmem_word(0x50 + i, word)
     client.start_pes(pe0=True, pe1=True, trace_arm=False)
 
     deadline = time.monotonic() + timeout_s
@@ -287,6 +308,19 @@ def run_demo(client: ZyboHilClient, demo: str, timeout_s: float = 2.0) -> Dict[s
             (f"+{(w >> 8) & 0xFF}", f"P=0x{w & 0xFF:02X}")
             for w in (client.read_pmem_word(0x80 + i) for i in range(min(wr_off, 8)))
         ]
+    elif demo == "i3c":
+        res["targ_pmem"] = [hex(client.read_pmem_word(0x34 + i)) for i in range(2)]
+    elif demo == "eth10":
+        frame, eth_words = fw.build_eth_frame_words()
+        rx_words = [client.read_pmem_word(0x70 + i) for i in range(len(eth_words))]
+        wire_fcs = client.read_pmem_word(0x80) | (client.read_pmem_word(0x81) << 16)
+        calc_crc = client.read_pmem_word(0x82) | (client.read_pmem_word(0x83) << 16)
+        exp_fcs = fw.eth_fcs32(frame)
+        res["rx_match"] = rx_words == eth_words
+        res["wire_fcs"] = f"0x{wire_fcs:08X}"
+        res["calc_crc"] = f"0x{calc_crc:08X}"
+        res["exp_fcs"] = f"0x{exp_fcs:08X}"
+        res["nlp_count"] = client.read_pmem_word(0x8E)
     return res
 
 
@@ -321,7 +355,7 @@ def run_dry_run_selftest() -> None:
         client.load_program(1, w1, verify=True)
 
     print(
-        f"Zybo HIL --dry-run PASS: assembled {len(words)} words + {len(DEMO_CHOICES)} Phase 3 demos, "
+        f"Zybo HIL --dry-run PASS: assembled {len(words)} words + {len(DEMO_CHOICES)} protocol demos, "
         f"CHIP_ID=0x{cid:04X}, verified {len(client.tr.tx_log)} UART/SPI frames."
     )
 

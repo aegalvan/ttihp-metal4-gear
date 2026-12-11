@@ -7,7 +7,7 @@ TT_TOOL ?= /opt/ttsetup/tt-support-tools/tt_tool.py
 export PDK ?= ihp-sg13cmos5l
 export PDK_ROOT ?= /opt/ttsetup/pdk
 
-.PHONY: verify test-toolchain test-rtl test-verilator test-fuzz test-protocols lint verify-config formal zybo-bit harden test-gl test-gl-protocols clean
+.PHONY: verify test-toolchain test-rtl test-verilator test-fuzz test-protocols test-tier2 lint verify-config formal zybo-bit harden test-gl test-gl-protocols test-gl-tier2 clean
 
 verify: verify-config lint test-toolchain test-rtl test-verilator
 
@@ -28,6 +28,9 @@ test-fuzz:
 
 test-protocols:
 	$(MAKE) -C test SIM=verilator COCOTB_TEST_MODULES=test_protocols
+
+test-tier2:
+	$(MAKE) -C test SIM=verilator COCOTB_TEST_MODULES=test_tier2_protocols
 
 RTL_SRCS := \
 	src/tt_um_wireforge.v \
@@ -74,6 +77,10 @@ test-gl:
 test-gl-protocols:
 	cp runs/wokwi/final/nl/tt_um_wireforge.nl.v test/gate_level_netlist.v
 	PDK_ROOT=$(GL_PDK_ROOT) $(MAKE) -C test GATES=yes SIM=icarus COCOTB_TEST_MODULES=test_protocols
+
+test-gl-tier2:
+	cp runs/wokwi/final/nl/tt_um_wireforge.nl.v test/gate_level_netlist.v
+	PDK_ROOT=$(GL_PDK_ROOT) $(MAKE) -C test GATES=yes SIM=icarus COCOTB_TEST_MODULES=test_tier2_protocols
 
 clean:
 	$(MAKE) -C test clean

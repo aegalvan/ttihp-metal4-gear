@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import zlib
 from typing import Dict, List, Optional, Sequence, Tuple
 
 
@@ -446,3 +447,165 @@ def decode_canfd_frame(
 def decode_rle_trace(words: Sequence[int]) -> List[Tuple[int, int]]:
     """Decode Hardware Trace Unit RLE PMEM words ({delta[7:0], pins[7:0]}) -> [(delta, pins)]."""
     return [((w >> 8) & 0xFF, w & 0xFF) for w in words]
+
+
+def i3c_odd_parity(byte_val: int) -> int:
+    """MIPI I3C SDR 9th-clock T-bit odd parity: (popcount(byte) ^ 1) & 1."""
+    return (bin(byte_val & 0xFF).count("1") ^ 1) & 1
+
+
+def decode_i3c_sdr_frames(
+    samples: Sequence[object],
+    scl_pin: int = 0,
+    sda_pin: int = 1,
+) -> List[Dict[str, object]]:
+    """Decode MIPI I3C Basic (SDR) START / Sr / STOP wire segments and 9-bit bytes."""
+    p_vals = [int(s[0]) if isinstance(s, (tuple, list)) else int(s) for s in samples]
+    segments: List[Dict[str, object]] = []
+    cur_bits: Optional[List[int]] = None
+
+    for idx in range(1, len(p_vals)):
+        pscl = (p_vals[idx - 1] >> scl_pin) & 1
+        psda = (p_vals[idx - 1] >> sda_pin) & 1
+        scl = (p_vals[idx] >> scl_pin) & 1
+        sda = (p_vals[idx] >> sda_pin) & 1
+
+        if pscl == 1 and scl == 1 and psda == 1 and sda == 0:
+            if cur_bits is not None:
+                segments.append({"bits": cur_bits, "stop": False})
+            cur_bits = []
+        elif pscl == 1 and scl == 1 and psda == 0 and sda == 1:
+            if cur_bits is not None:
+                segments.append({"bits": cur_bits, "stop": True})
+                cur_bits = None
+        elif cur_bits is not None and pscl == 0 and scl == 1:
+            cur_bits.append(sda)
+
+    if cur_bits is not None:
+        segments.append({"bits": cur_bits, "stop": False})
+
+    decoded_segments: List[Dict[str, object]] = []
+    for seg in segments:
+        bits: List[int] = seg["bits"]  # type: ignore[assignment]
+        bytes_out: List[int] = []
+        ninth_bits: List[int] = []
+        parity_ok: List[bool] = []
+        for off in range(0, (len(bits) // 9) * 9, 9):
+            bval = 0
+            for k in range(8):
+                bval = (bval << 1) | bits[off + k]
+            tbit = bits[off + 8]
+            bytes_out.append(bval)
+            ninth_bits.append(tbit)
+            parity_ok.append(tbit == i3c_odd_parity(bval))
+        decoded_segments.append({
+            "bytes": bytes_out,
+            "ninth_bits": ninth_bits,
+            "parity_ok": parity_ok,
+            "stop": bool(seg["stop"]),
+        })
+    return decoded_segments
+
+
+def decode_eth_10base_t_frame(
+    samples: Sequence[object],
+    bit_cycles: int = 12,
+    tdp_pin: int = 2,
+    tdm_pin: int = 3,
+) -> Dict[str, object]:
+    """Decode IEEE 802.3i 10BASE-T NLP + Manchester Preamble/SFD + Frame + CRC-32 + TP_IDL."""
+    p_vals = [int(s[0]) if isinstance(s, (tuple, list)) else int(s) for s in samples]
+    tdp = [(s >> tdp_pin) & 1 for s in p_vals]
+    tdm = [(s >> tdm_pin) & 1 for s in p_vals]
+    n = len(p_vals)
+    half = max(2, bit_cycles // 2)
+
+    # Skip any initial pin-glitch settle before TD+ goes low and emits NLP
+    idx = 0
+    while idx < n and tdp[idx] == 1:
+        idx += 1
+    while idx < n and tdp[idx] == 0:
+        idx += 1
+    if idx >= n:
+        return {"found": False, "reason": "no_nlp"}
+
+    nlp_start = idx
+    while idx < n and tdp[idx] == 1:
+        idx += 1
+    nlp_cycles = idx - nlp_start
+
+    # Find first Manchester rising edge of Preamble (mid-bit transition of bit 0 = '1')
+    while idx < n and tdp[idx] == 0:
+        idx += 1
+    if idx >= n:
+        return {"found": False, "reason": "no_preamble", "nlp_cycles": nlp_cycles}
+
+    preamble_rise = idx
+    raw_bits: List[int] = [1]  # Bit 0 of LSB-first 0x55 Preamble
+    diff_ok = True
+    t = preamble_rise + half
+    tp_idl_idx = -1
+
+    while t + half + (half // 2) < n:
+        p0, p1 = t + (half // 2), t + half + (half // 2)
+        h0, h1 = tdp[p0], tdp[p1]
+        if (tdp[p0] ^ tdm[p0]) != 1 or (tdp[p1] ^ tdm[p1]) != 1:
+            diff_ok = False
+        if h0 == 1 and h1 == 0:
+            raw_bits.append(0)
+        elif h0 == 0 and h1 == 1:
+            raw_bits.append(1)
+        else:
+            tp_idl_idx = t
+            break
+        t += bit_cycles
+
+    # Reconstruct LSB-first bytes (expect 7x 0x55 Preamble + 1x 0xD5 SFD)
+    num_octets = len(raw_bits) // 8
+    octets: List[int] = []
+    for bi in range(num_octets):
+        val = 0
+        for bit_i in range(8):
+            val |= (raw_bits[bi * 8 + bit_i] & 1) << bit_i
+        octets.append(val)
+
+    sfd_pos = -1
+    for bi in range(len(octets)):
+        if octets[bi] == 0xD5 and bi >= 1 and all(x == 0x55 for x in octets[:bi]):
+            sfd_pos = bi
+            break
+
+    if sfd_pos < 0 or len(octets) < sfd_pos + 5:
+        return {
+            "found": False,
+            "reason": "no_sfd",
+            "nlp_cycles": nlp_cycles,
+            "octets_hex": [hex(x) for x in octets[:12]],
+        }
+
+    payload_and_fcs = bytes(octets[sfd_pos + 1 :])
+    frame_bytes = payload_and_fcs[:-4]
+    fcs_bytes = payload_and_fcs[-4:]
+    wire_fcs = int.from_bytes(fcs_bytes, "little")
+    calc_fcs = zlib.crc32(frame_bytes) & 0xFFFFFFFF
+
+    # Check TP_IDL held TD+=1, TD-=0 for >= bit_cycles
+    tp_idl_len = 0
+    if tp_idl_idx >= 0:
+        j = tp_idl_idx
+        while j < n and tdp[j] == 1 and tdm[j] == 0:
+            tp_idl_len += 1
+            j += 1
+
+    return {
+        "found": True,
+        "nlp_cycles": nlp_cycles,
+        "preamble_len": sfd_pos,
+        "sfd": octets[sfd_pos],
+        "frame_bytes": frame_bytes,
+        "wire_fcs": wire_fcs,
+        "calc_fcs": calc_fcs,
+        "fcs_ok": (wire_fcs == calc_fcs),
+        "diff_ok": diff_ok,
+        "tp_idl_cycles": tp_idl_len,
+    }
