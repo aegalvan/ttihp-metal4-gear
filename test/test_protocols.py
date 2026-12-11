@@ -42,12 +42,58 @@ from test import (  # noqa: E402
 )
 
 
+async def spi_xfer_48_sampled(
+    dut,
+    samples: List[Tuple[int, int]],
+    cmd: int,
+    ctrl: int,
+    addr: int,
+    data16: int,
+    half_period_clks: int = 4,
+) -> int:
+    """Execute one 48-bit Host SPI Mode-0 frame while capturing (uio_pad, uio_oe) every cycle."""
+    tx_val = (
+        ((cmd & 0xFF) << 40)
+        | ((ctrl & 0xFF) << 32)
+        | ((addr & 0xFF) << 24)
+        | (data16 & 0xFFFF)
+    )
+
+    def set_spi(sck: int, csn: int, mosi: int) -> None:
+        cur = int(dut.ui_in.value) & 0xF8
+        dut.ui_in.value = cur | ((mosi & 1) << 2) | ((csn & 1) << 1) | (sck & 1)
+
+    async def step_clks(n: int) -> None:
+        for _ in range(n):
+            samples.append((int(dut.uio_pad.value), int(dut.uio_oe.value)))
+            await RisingEdge(dut.clk)
+
+    set_spi(0, 0, (tx_val >> 47) & 1)
+    await step_clks(half_period_clks)
+
+    rx_val = 0
+    for bit_idx in range(47, -1, -1):
+        mosi = (tx_val >> bit_idx) & 1
+        set_spi(0, 0, mosi)
+        await step_clks(half_period_clks)
+        set_spi(1, 0, mosi)
+        miso = int(dut.uo_out.value) & 1
+        rx_val = (rx_val << 1) | miso
+        await step_clks(half_period_clks)
+        set_spi(0, 0, mosi)
+        await step_clks(half_period_clks)
+
+    set_spi(0, 1, 0)
+    await step_clks(half_period_clks * 2)
+    return rx_val & 0xFFFF
+
+
 async def run_until_halt(
-    dut, run_mask: int = 0x3, max_cycles: int = 2500, poll_step: int = 40
+    dut, run_mask: int = 0x3, max_cycles: int = 3500, poll_step: int = 80
 ) -> List[Tuple[int, int]]:
-    """Start selected PEs via Host SPI and record per-cycle (uio_pad, uio_oe) until halt."""
+    """Start selected PEs via pure black-box Host SPI and capture every cycle until halt."""
     samples: List[Tuple[int, int]] = []
-    await spi_xfer_48(dut, CMD_CTRL_WR, 0x00, 0x00, run_mask)
+    await spi_xfer_48_sampled(dut, samples, CMD_CTRL_WR, 0x00, 0x00, run_mask)
 
     halted_target = run_mask & 0x3
     cycles = 0
@@ -56,12 +102,9 @@ async def run_until_halt(
             samples.append((int(dut.uio_pad.value), int(dut.uio_oe.value)))
             await RisingEdge(dut.clk)
             cycles += 1
-        # Sample-only DBG status poll without disturbing protocol pins
-        if (int(dut.user_project.u_pe0.halted_o.value) | (int(dut.user_project.u_pe1.halted_o.value) << 1)) & halted_target == halted_target:
-            # Also confirm cleanly through real Host SPI DBG_RD
-            st = await spi_xfer_48(dut, CMD_DBG_RD, 0x00, 0x00, 0x0000)
-            if (st & halted_target) == halted_target:
-                return samples
+        st = await spi_xfer_48_sampled(dut, samples, CMD_DBG_RD, 0x00, 0x00, 0x0000)
+        if (st & halted_target) == halted_target:
+            return samples
     raise AssertionError(f"Timed out waiting for halt mask=0x{halted_target:X} after {max_cycles} cycles")
 
 
@@ -182,9 +225,9 @@ async def test_04_i2c_controller_target_stretch_and_arb(dut):
     await load_program_spi(dut, 0, fw.build_i2c_controller(0x7F, 0x55, half_cyc=12).assemble())
     await spi_xfer_48(dut, CMD_CTRL_WR, 0x00, 0x00, 0x0001)  # Start PE0 only
     dut.uio_in.value = 0xFD  # External master pulls P[1] (SDA) low
-    for _ in range(1000):
-        await RisingEdge(dut.clk)
-        if int(dut.user_project.u_pe0.halted_o.value) == 1:
+    for _ in range(10):
+        await ClockCycles(dut.clk, 100)
+        if (await dbg_rd(dut, 0x00) & 0x1) == 1:
             break
     dut.uio_in.value = 0xFF
     mbox = await dbg_rd(dut, 0x02)
@@ -343,8 +386,9 @@ async def test_08_dual_core_mitm_fault_injector(dut):
 
     # Non-target frame 0x55 (must NOT trigger glitch)
     await drive_victim_byte(0x55)
-    assert int(dut.user_project.u_pe1.halted_o.value) == 0
     assert (int(dut.uio_oe.value) & 0x01) == 0
+    st_mid = await spi_xfer_48_sampled(dut, samples, CMD_DBG_RD, 0x00, 0x00, 0x0000)
+    assert (st_mid & 0x03) == 0x00
 
     # Target frame 0xA5 (must trigger PE0 -> PE1 1-cycle cross-core trigger + 20-cycle dominant low glitch)
     await drive_victim_byte(0xA5)
@@ -352,8 +396,8 @@ async def test_08_dual_core_mitm_fault_injector(dut):
     for _ in range(120):
         samples.append((int(dut.uio_pad.value), int(dut.uio_oe.value)))
         await RisingEdge(dut.clk)
-        if int(dut.user_project.u_pe0.halted_o.value) and int(dut.user_project.u_pe1.halted_o.value):
-            break
+    st_end = await spi_xfer_48_sampled(dut, samples, CMD_DBG_RD, 0x00, 0x00, 0x0000)
+    assert (st_end & 0x03) == 0x03, f"Expected both PEs halted after MITM glitch, got st=0x{st_end:04X}"
 
     write_ascii_and_vcd("08_mitm_fault_inject", samples, ["BUS_P0"] + [f"P{k}" for k in range(1, 8)], ARTIFACTS_DIR)
 

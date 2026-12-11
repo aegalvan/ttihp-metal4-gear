@@ -7,7 +7,7 @@ TT_TOOL ?= /opt/ttsetup/tt-support-tools/tt_tool.py
 export PDK ?= ihp-sg13cmos5l
 export PDK_ROOT ?= /opt/ttsetup/pdk
 
-.PHONY: verify test-toolchain test-rtl test-verilator test-fuzz test-protocols lint verify-config formal zybo-bit harden test-gl clean
+.PHONY: verify test-toolchain test-rtl test-verilator test-fuzz test-protocols lint verify-config formal zybo-bit harden test-gl test-gl-protocols clean
 
 verify: verify-config lint test-toolchain test-rtl test-verilator
 
@@ -44,8 +44,8 @@ lint:
 		test/sram_model/RM_IHPSG13_1P_256x16_c2_bm_bist.v \
 		test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
 		$(RTL_SRCS)
-	verilator --lint-only -Wall -Wno-DECLFILENAME -Isrc $(RTL_SRCS) src/sram_bb.v
-	verilator --lint-only -Wall -Wno-DECLFILENAME -DSYNTH_FPGA -Isrc \
+	verilator --lint-only -Wall -Werror-LATCH -Wno-DECLFILENAME -Isrc $(RTL_SRCS) src/sram_bb.v
+	verilator --lint-only -Wall -Werror-LATCH -Wno-DECLFILENAME -DSYNTH_FPGA -Isrc \
 		fpga/zybo_z7/zybo_z7_top_level.v \
 		fpga/zybo_z7/zybo_z7_reg.v \
 		fpga/zybo_z7/zybo_z7_ctrl.v \
@@ -70,6 +70,10 @@ GL_PDK_ROOT := $(if $(wildcard $(PDK_ROOT)/$(PDK)/libs.ref),$(PDK_ROOT),$(shell 
 test-gl:
 	cp runs/wokwi/final/nl/tt_um_wireforge.nl.v test/gate_level_netlist.v
 	PDK_ROOT=$(GL_PDK_ROOT) $(MAKE) -C test GATES=yes SIM=icarus
+
+test-gl-protocols:
+	cp runs/wokwi/final/nl/tt_um_wireforge.nl.v test/gate_level_netlist.v
+	PDK_ROOT=$(GL_PDK_ROOT) $(MAKE) -C test GATES=yes SIM=icarus COCOTB_TEST_MODULES=test_protocols
 
 clean:
 	$(MAKE) -C test clean

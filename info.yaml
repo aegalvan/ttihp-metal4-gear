@@ -5,7 +5,7 @@ project:
   discord:      ""
   description:  "Dual-PE PRET deadline-scheduled protocol emulator with 1 KB IMEM, 1 KB shared PMEM, PRL-Codec, and GF(2) CRC"
   language:     "Verilog"
-  clock_hz:     60000000
+  clock_hz:     50000000
 
   # How many tiles your design occupies?
   tiles: "8x4"

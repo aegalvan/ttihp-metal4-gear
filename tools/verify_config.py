@@ -31,8 +31,8 @@ def main() -> int:
     proj = info["project"]
     assert proj["tiles"] == "8x4", f"Expected tiles 8x4, got {proj['tiles']}"
     assert proj["top_module"] == "tt_um_wireforge", f"Unexpected top_module {proj['top_module']}"
-    assert proj["clock_hz"] == 60000000, f"Unexpected clock_hz {proj['clock_hz']}"
-    assert cfg["CLOCK_PERIOD"] == 16.67, f"Unexpected CLOCK_PERIOD {cfg['CLOCK_PERIOD']}"
+    assert proj["clock_hz"] == 50000000, f"Unexpected clock_hz {proj['clock_hz']}"
+    assert cfg["CLOCK_PERIOD"] == 20.0, f"Unexpected CLOCK_PERIOD {cfg['CLOCK_PERIOD']}"
 
     for req_file in ("librelane_plugin_sram_pdn.py", "odb_stripes.py", "src/pdn_cfg.tcl", "src/sram_bb.v"):
         assert os.path.exists(os.path.join(ROOT, req_file)), f"Missing required file: {req_file}"

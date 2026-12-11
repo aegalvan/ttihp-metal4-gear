@@ -230,6 +230,39 @@ module prl_codec_shifter_ctrl (
     reg [15:0] rx_mask;
 
     always @(*) begin
+        // Explicit defaults eliminate Verilator -Werror-LATCH inference on every branch
+        tx_tick         = 1'b0;
+        rx_tick         = 1'b0;
+        arm_edge_now    = 1'b0;
+        tx_phase_sum    = 24'd0;
+        rx_phase_pre    = rx_phase_i;
+        rx_phase_sum    = 24'd0;
+        dpll_edge_hit   = 1'b0;
+        dpll_err        = 25'sd0;
+        dpll_corr       = 25'sd0;
+        cur_ent         = tx_cur_entry_i;
+        ent_active      = tx_active_i;
+        ent_data        = 16'd0;
+        ent_nb_m1       = 4'd0;
+        ent_crc         = 1'b0;
+        ent_eop         = 1'b0;
+        ent_arb         = 1'b0;
+        ent_raw         = 1'b0;
+        extract_idx     = 4'd0;
+        tx_payload_bit  = 1'b0;
+        out_bit         = 1'b0;
+        line_lvl        = 1'b0;
+        next_nrzi       = tx_nrzi_state_i;
+        consumed_pay    = 1'b0;
+        rx_eff_active   = rx_active_i;
+        rx_eff_half     = rx_half_i;
+        dec_ready       = 1'b0;
+        dec_bit         = 1'b0;
+        expected_stuff  = 1'b0;
+        accum_next      = 16'd0;
+        rx_bidx_next    = 4'd0;
+        rx_mask         = 16'd0;
+
         // --- 1. NCO / DPLL phase calculations ---
         tx_phase_sum = tx_phase_i + 24'd256;
         if (tx_phase_sum >= step_limit) begin
