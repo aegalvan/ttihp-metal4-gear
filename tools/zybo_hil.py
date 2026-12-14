@@ -237,7 +237,7 @@ def build_demo_programs(demo: str) -> tuple[list[int], list[int]]:
     if demo == "i3c":
         return (
             fw.build_i3c_controller(
-                dyn_addr7=0x2A, data_bytes=(0xA5, 0x5B), half_cyc_od=40, half_cyc_pp=8
+                dyn_addr7=0x2A, data_bytes=(0xA5, 0x5B), half_cyc_od=64, half_cyc_pp=8
             ).assemble(),
             fw.build_i3c_target(dyn_addr7=0x2A, num_bytes=2, pmem_base=0x34).assemble(),
         )

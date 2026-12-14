@@ -7,9 +7,11 @@ TT_TOOL ?= /opt/ttsetup/tt-support-tools/tt_tool.py
 export PDK ?= ihp-sg13cmos5l
 export PDK_ROOT ?= /opt/ttsetup/pdk
 
-.PHONY: verify test-toolchain test-rtl test-verilator test-fuzz test-protocols test-tier2 lint verify-config formal zybo-bit harden test-gl test-gl-protocols test-gl-tier2 clean
+.PHONY: verify test-all test-toolchain test-rtl test-verilator test-fuzz test-protocols test-tier2 lint verify-config formal zybo-bit harden test-gl test-gl-protocols test-gl-tier2 clean
 
 verify: verify-config lint test-toolchain test-rtl test-verilator
+
+test-all: verify test-protocols test-tier2
 
 verify-config:
 	$(PYTHON) tools/verify_config.py

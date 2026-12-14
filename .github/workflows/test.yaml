@@ -23,6 +23,13 @@ jobs:
         shell: bash
         run: pip install -r test/requirements.txt
 
+      - name: Run config, golden toolchain, and loader selftests
+        shell: bash
+        run: |
+          python tools/verify_config.py
+          python -m unittest discover -s tools -p "test_*.py" -v
+          python tools/rp2350_loader.py --selftest
+
       - name: Run tests
         run: |
           cd test

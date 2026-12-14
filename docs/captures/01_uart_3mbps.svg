@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="188" viewBox="0 0 960 188" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+<rect width="960" height="188" rx="10" fill="#0d1117" stroke="#30363d"/>
+<text x="20" y="27" fill="#e6edf3" font-size="15" font-weight="bold">01. UART 8N1 Loopback (3.0 Mbps @ 60 MHz)</text>
+<text x="20" y="47" fill="#8b949e" font-size="11.5">Ch0=JC[0]/P[0] | Zybo RX=[&#x27;W&#x27;,&#x27;F&#x27;] | 16 MS/s live capture</text>
+<text x="940" y="27" fill="#58a6ff" font-size="11" text-anchor="end">Saleae Logic (A56E547E0D8A2A62)</text>
+<rect x="135" y="64" width="801" height="88" fill="#161b22" stroke="#30363d"/>
+<line x1="135.0" y1="64" x2="135.0" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="135.0" y="167" fill="#8b949e" font-size="10" text-anchor="middle">-0.4 us</text>
+<line x1="215.1" y1="64" x2="215.1" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="215.1" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+0.3 us</text>
+<line x1="295.2" y1="64" x2="295.2" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="295.2" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+1.1 us</text>
+<line x1="375.3" y1="64" x2="375.3" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="375.3" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+1.8 us</text>
+<line x1="455.4" y1="64" x2="455.4" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="455.4" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+2.6 us</text>
+<line x1="535.5" y1="64" x2="535.5" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="535.5" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+3.3 us</text>
+<line x1="615.6" y1="64" x2="615.6" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="615.6" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+4.1 us</text>
+<line x1="695.7" y1="64" x2="695.7" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="695.7" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+4.8 us</text>
+<line x1="775.8" y1="64" x2="775.8" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="775.8" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+5.5 us</text>
+<line x1="855.9" y1="64" x2="855.9" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="855.9" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+6.3 us</text>
+<line x1="936.0" y1="64" x2="936.0" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="936.0" y="167" fill="#8b949e" font-size="10" text-anchor="middle">+7.0 us</text>
+<rect x="177.9" y="69" width="337.3" height="24" rx="4" fill="#1f2937" stroke="#38bdf8" stroke-width="1.2"/>
+<text x="346.6" y="85.0" fill="#e6edf3" font-size="10" text-anchor="middle">0x57 &#x27;W&#x27;</text>
+<rect x="569.2" y="69" width="337.3" height="24" rx="4" fill="#1f2937" stroke="#38bdf8" stroke-width="1.2"/>
+<text x="737.9" y="85.0" fill="#e6edf3" font-size="10" text-anchor="middle">0x46 &#x27;F&#x27;</text>
+<text x="20" y="129.0" fill="#38bdf8" font-size="12" font-weight="bold">Ch0 JC0 TX/RX</text>
+<polyline fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="miter" points="135.0,109 177.9,109 177.9,141 211.6,141 211.6,109 319.5,109 319.5,141 353.3,141 353.3,109 393.8,109 393.8,141 427.5,141 427.5,109 461.3,109 461.3,141 501.8,141 501.8,109 569.2,109 569.2,141 643.4,141 643.4,109 717.7,109 717.7,141 825.6,141 825.6,109 859.4,109 859.4,141 893.1,141 893.1,109 936.0,109"/>
+<text x="135" y="181" fill="#8b949e" font-size="10.5">Saleae Async Serial decoder: 0x57 (&#x27;W&#x27;), 0x46 (&#x27;F&#x27;) | Zero framing errors</text>
+</svg>
