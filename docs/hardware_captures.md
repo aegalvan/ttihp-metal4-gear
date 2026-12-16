@@ -1,6 +1,6 @@
 # WireForge Real Hardware Captures (Zybo Z7-10 + Saleae Logic 2)
 
-Every protocol below ran live on the **Digilent Zybo Z7-10 (`xc7z010clg400-1`, `60.0 MHz` `FCLK_CLK0`)** via [zybo_hil.py](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/tools/zybo_hil.py) (`COM9`), with physical digital signals probed directly off **Pmod JC Pins 1–5** using a **Saleae Logic** analyzer (`deviceId=A56E547E0D8A2A62`).
+Every protocol below ran live on the **Digilent Zybo Z7-10 (`xc7z010clg400-1`, `60.0 MHz` `FCLK_CLK0`)** via [zybo_hil.py](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/tools/zybo_hil.py) (`COM9`), with physical digital signals probed directly off **Pmod JC Pins 1–8** using a **Saleae Logic** analyzer (`deviceId=A56E547E0D8A2A62`).
 
 All vector waveforms below were rendered directly from the exported Saleae Logic 2 raw CSV transition logs (`digital.csv`) and Saleae analyzer tables (`decoded.csv`) using [render_saleae_svg.py](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/tools/render_saleae_svg.py).
 
@@ -10,11 +10,13 @@ All vector waveforms below were rendered directly from the exported Saleae Logic
 
 | Pmod `JC` Pin | FPGA Pin ([zybo_z7_10.xdc](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/fpga/zybo_z7/zybo_z7_10.xdc)) | WireForge Signal | Saleae Probe | Protocols Exercised |
 | :---: | :---: | :---: | :---: | :--- |
-| **Pin 1** | `V15` (`jc[0]`, `PULLUP`) | `P[0]` | **Ch 0** | UART TX/RX, SPI SCK, I2C/I3C SCL, USB D+, CAN-FD, Sniffer |
-| **Pin 2** | `W15` (`jc[1]`, `PULLUP`) | `P[1]` | **Ch 1** | SPI MOSI, I2C/I3C SDA, USB D-, Sniffer |
-| **Pin 3** | `T11` (`jc[2]`, `PULLUP`) | `P[2]` | **Ch 2** | SPI MISO, 10BASE-T `TD+` |
-| **Pin 4** | `T10` (`jc[3]`, `PULLUP`) | `P[3]` | **Ch 3** | SPI CS_N, 10BASE-T `TD-` |
+| **Pin 1** | `V15` (`jc[0]`, `PULLUP`) | `P[0]` | **Ch 0** | UART TX/RX, SPI SCK, QSPI IO0, I2C/I3C SCL, USB D+, CAN-FD, Sniffer, MITM |
+| **Pin 2** | `W15` (`jc[1]`, `PULLUP`) | `P[1]` | **Ch 1** | SPI MOSI, QSPI IO1, I2C/I3C SDA, USB D-, Sniffer |
+| **Pin 3** | `T11` (`jc[2]`, `PULLUP`) | `P[2]` | **Ch 2** | SPI MISO, QSPI IO2, 10BASE-T `TD+` |
+| **Pin 4** | `T10` (`jc[3]`, `PULLUP`) | `P[3]` | **Ch 3** | SPI CS_N, QSPI IO3, 10BASE-T `TD-` |
 | **Pin 5** | `GND` | Ground | **GND (Black)** | Common reference |
+| **Pin 7** | `W14` (`jc[4]`, `PULLUP`) | `P[4]` | **Ch 4** | QSPI `SCK` |
+| **Pin 8** | `Y14` (`jc[5]`, `PULLUP`) | `P[5]` | **Ch 5** | QSPI `CS_N` |
 
 ---
 
@@ -82,3 +84,35 @@ All vector waveforms below were rendered directly from the exported Saleae Logic
 - **Zybo HIL Verification:** `pe0_mailbox=0x5A00`, `pe1_mailbox=0xCAFE`, `trace_words=6` (`[('+'0, P=0xFF), ('+'8, P=0xFD), ('+'10, P=0xFE), ('+'16, P=0xFC), ('+'20, P=0xFF), ('+'14, P=0xFC)]`).
 
 ![Triggered Edge-Timestamp Sniffer Saleae Capture](captures/08_sniffer_rle.svg)
+
+---
+
+### 9. QSPI 4-Bit Parallel Transfer (`--demo qspi`, 6 Channels)
+- **Saleae 6-Channel Capture (24 MS/s, `Ch 0..5`):** Edge counts `{0: 4, 1: 4, 2: 3, 3: 5, 4: 9, 5: 2}` on `IO[3:0]`, `SCK`, `CS_N`; rising-edge wire sampling recovered exact nibbles **`['0xa', '0x5', '0xc', '0x3']`**.
+- **Zybo HIL Verification:** `pe0_mailbox=0x0004`, `pe1_mailbox=0x0004`, `qspi_nibbles=['0xa', '0x5', '0xc', '0x3']`.
+
+![QSPI 4-Bit 6-Channel Saleae Capture](captures/09_qspi_4bit.svg)
+
+---
+
+### 10. Dual-Core MITM `@DEADLINE` Fault Injector (`--demo mitm`)
+- **Saleae `Async Serial` + Wire Trace (24 MS/s):** Decoded target frame **`0xA5`** cleanly, followed immediately by `PE1`'s `TRIG[0]`-armed `@DEADLINE` dominant-low glitch pulse on `JC[0]` (corrupting the post-target slot as `0xFC`).
+- **Zybo HIL Verification:** `status=0x0007` (`HOST_IRQ=1`), `pe0_mailbox=0x00A5`, `pe1_mailbox=0xFA17`.
+
+![MITM Fault Injector Saleae Capture](captures/10_mitm_glitch.svg)
+
+---
+
+### 11. Negative Test: MIPI I3C Corrupt Odd-Parity T-Bit (`--demo i3c_err`)
+- **Saleae `I2C` Decoder (16 MS/s):** `START` → `0x7E+W (ACK)` → `Sr` → `0x2A+W (ACK)` → `0xA5 (T=1 valid)` → `0x5B (corrupt T=1 / NACK)` → `STOP`.
+- **Zybo HIL Verification:** `pe0_mailbox=0x0000`, `pe1_mailbox=0xE05B` (Target flagged byte 1 parity fault), `targ_pmem=['0x1a5', '0x5b']`.
+
+![I3C Corrupt Parity Error Saleae Capture](captures/11_i3c_parity_err.svg)
+
+---
+
+### 12. Negative Test: UART 8N1 Stop-Bit Framing Error (`--demo uart_err`)
+- **Saleae `Async Serial` Decoder (16 MS/s):** Decoded **`0x45` (`'E'`)** flagged with **`error: framing`** from forced stop bit `0`.
+- **Zybo HIL Verification:** `status=0x0007`, `pe0_mailbox=0x0001`, `pe1_mailbox=0x8001` (framing error flag), `rx_word=0x45`.
+
+![UART Framing Error Saleae Capture](captures/12_uart_framing_err.svg)

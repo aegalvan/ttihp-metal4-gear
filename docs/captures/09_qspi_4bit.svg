@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="458" viewBox="0 0 960 458" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+<rect width="960" height="458" rx="10" fill="#0d1117" stroke="#30363d"/>
+<text x="20" y="27" fill="#e6edf3" font-size="15" font-weight="bold">09. QSPI 4-Bit Parallel Transfer (6 Channels on Pmod JC Pins 1-8)</text>
+<text x="20" y="47" fill="#8b949e" font-size="11.5">Ch0..3=IO[0..3], Ch4=SCK (Pin 7), Ch5=CS_N (Pin 8) | Zybo PMEM=[&#x27;0xa&#x27;,&#x27;0x5&#x27;,&#x27;0xc&#x27;,&#x27;0x3&#x27;] | 24 MS/s</text>
+<text x="940" y="27" fill="#58a6ff" font-size="11" text-anchor="end">Saleae Logic (A56E547E0D8A2A62)</text>
+<rect x="135" y="64" width="801" height="358" fill="#161b22" stroke="#30363d"/>
+<line x1="135.0" y1="64" x2="135.0" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="135.0" y="437" fill="#8b949e" font-size="10" text-anchor="middle">-0.1 us</text>
+<line x1="215.1" y1="64" x2="215.1" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="215.1" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+0.1 us</text>
+<line x1="295.2" y1="64" x2="295.2" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="295.2" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+0.3 us</text>
+<line x1="375.3" y1="64" x2="375.3" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="375.3" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+0.6 us</text>
+<line x1="455.4" y1="64" x2="455.4" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="455.4" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+0.8 us</text>
+<line x1="535.5" y1="64" x2="535.5" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="535.5" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+1.0 us</text>
+<line x1="615.6" y1="64" x2="615.6" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="615.6" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+1.2 us</text>
+<line x1="695.7" y1="64" x2="695.7" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="695.7" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+1.4 us</text>
+<line x1="775.8" y1="64" x2="775.8" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="775.8" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+1.7 us</text>
+<line x1="855.9" y1="64" x2="855.9" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="855.9" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+1.9 us</text>
+<line x1="936.0" y1="64" x2="936.0" y2="422" stroke="#21262d" stroke-width="1"/>
+<text x="936.0" y="437" fill="#8b949e" font-size="10" text-anchor="middle">+2.1 us</text>
+<rect x="403.2" y="69" width="96.5" height="24" rx="4" fill="#1f2937" stroke="#4ade80" stroke-width="1.2"/>
+<text x="451.5" y="85.0" fill="#e6edf3" font-size="10" text-anchor="middle">Nib 0xA</text>
+<rect x="522.3" y="69" width="96.5" height="24" rx="4" fill="#1f2937" stroke="#4ade80" stroke-width="1.2"/>
+<text x="570.5" y="85.0" fill="#e6edf3" font-size="10" text-anchor="middle">Nib 0x5</text>
+<rect x="626.7" y="69" width="96.5" height="24" rx="4" fill="#1f2937" stroke="#4ade80" stroke-width="1.2"/>
+<text x="675.0" y="85.0" fill="#e6edf3" font-size="10" text-anchor="middle">Nib 0xC</text>
+<rect x="745.8" y="69" width="96.5" height="24" rx="4" fill="#1f2937" stroke="#4ade80" stroke-width="1.2"/>
+<text x="794.0" y="85.0" fill="#e6edf3" font-size="10" text-anchor="middle">Nib 0x3</text>
+<text x="20" y="129.0" fill="#38bdf8" font-size="12" font-weight="bold">Ch0 JC0 IO0</text>
+<polyline fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="miter" points="135.0,109 192.9,109 192.9,141 505.8,141 505.8,109 624.9,109 624.9,141 729.3,141 729.3,109 936.0,109"/>
+<line x1="135" y1="152" x2="936" y2="152" stroke="#21262d" stroke-width="1"/>
+<text x="20" y="183.0" fill="#4ade80" font-size="12" font-weight="bold">Ch1 JC1 IO1</text>
+<polyline fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linejoin="miter" points="135.0,163 192.9,163 192.9,195 386.4,195 386.4,163 505.8,163 505.8,195 729.3,195 729.3,163 936.0,163"/>
+<line x1="135" y1="206" x2="936" y2="206" stroke="#21262d" stroke-width="1"/>
+<text x="20" y="237.0" fill="#facc15" font-size="12" font-weight="bold">Ch2 JC2 IO2</text>
+<polyline fill="none" stroke="#facc15" stroke-width="1.8" stroke-linejoin="miter" points="135.0,217 192.9,217 192.9,249 505.8,249 505.8,217 729.3,217 729.3,249 936.0,249"/>
+<line x1="135" y1="260" x2="936" y2="260" stroke="#21262d" stroke-width="1"/>
+<text x="20" y="291.0" fill="#f472b6" font-size="12" font-weight="bold">Ch3 JC3 IO3</text>
+<polyline fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linejoin="miter" points="135.0,271 192.9,271 192.9,303 386.4,303 386.4,271 505.8,271 505.8,303 624.9,303 624.9,271 729.3,271 729.3,303 936.0,303"/>
+<line x1="135" y1="314" x2="936" y2="314" stroke="#21262d" stroke-width="1"/>
+<text x="20" y="345.0" fill="#a78bfa" font-size="12" font-weight="bold">Ch4 JC4 SCK</text>
+<polyline fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="miter" points="135.0,325 177.9,325 177.9,357 446.1,357 446.1,325 505.8,325 505.8,357 565.2,357 565.2,325 609.9,325 609.9,357 669.6,357 669.6,325 729.3,325 729.3,357 788.7,357 788.7,325 833.4,325 833.4,357 936.0,357"/>
+<line x1="135" y1="368" x2="936" y2="368" stroke="#21262d" stroke-width="1"/>
+<text x="20" y="399.0" fill="#fb923c" font-size="12" font-weight="bold">Ch5 JC5 CS_N</text>
+<polyline fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linejoin="miter" points="135.0,379 341.7,379 341.7,411 893.1,411 893.1,379 936.0,379"/>
+<text x="135" y="451" fill="#8b949e" font-size="10.5">Saleae 6-ch wire sample on rising SCK: nibbles [&#x27;0xa&#x27;, &#x27;0x5&#x27;, &#x27;0xc&#x27;, &#x27;0x3&#x27;] (exact match)</text>
+</svg>

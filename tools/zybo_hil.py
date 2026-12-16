@@ -17,7 +17,7 @@ for _p in (SCRIPT_DIR, ROOT_DIR):
 
 import firmware as fw  # noqa: E402
 from wf_asm import Program, R0, R1  # noqa: E402
-from wf_isa import CSR, PinGroup  # noqa: E402
+from wf_isa import CSR, LineCode, PinGroup  # noqa: E402
 
 # Host SPI Mode-0 48-bit commands (matching src/host_spi/host_spi_ctrl.v)
 CMD_READ_ID  = 0x01
@@ -196,7 +196,38 @@ class ZyboHilClient:
         self.write_word(bank, pmem_addr & 0xFF, data16 & 0xFFFF)
 
 
-DEMO_CHOICES = ("uart", "spi", "i2c", "usb", "canfd", "sniffer", "i3c", "eth10")
+DEMO_CHOICES = (
+    "uart",
+    "uart_err",
+    "spi",
+    "qspi",
+    "i2c",
+    "i3c",
+    "i3c_err",
+    "usb",
+    "canfd",
+    "eth10",
+    "sniffer",
+    "mitm",
+)
+
+
+def _build_mitm_target_tx_with_trig(target_byte: int = 0xA5, baud_hz: int = 3_000_000, clk_hz: int = 60_000_000) -> Program:
+    """PE0 self-contained MITM helper: transmits UART `target_byte` on P[0], releases P[0], and fires TRIG[0]."""
+    p = Program("mitm_tx_trig")
+    p.cfg_baud(clk_hz, baud_hz)
+    p.cfg_codec(line_code=LineCode.NRZ, msb_first=False)
+    p.cfg_pins(tx0=0, own_p=0x01, own_o=0x00)
+    p.pin_set(PinGroup.P_LO, 0x1, 0x1, oe=1)
+    p.wait_cyc(24)
+    p.nco_rst()
+    frame10 = (1 << 9) | ((target_byte & 0xFF) << 1) | 0x000
+    p.movi(R0, frame10).shift_tx(R0, 10, blk=True).wait_tx_empty()
+    p.pin_set(PinGroup.P_LO, 0x1, 0x1, oe=0)  # Release bus (pull-up holds idle high)
+    p.trig_set(0x1)
+    p.movi(R0, target_byte & 0xFF).csr_wr(R0, CSR.HOST_MAILBOX)
+    p.halt()
+    return p
 
 
 def build_demo_programs(demo: str) -> tuple[list[int], list[int]]:
@@ -206,10 +237,20 @@ def build_demo_programs(demo: str) -> tuple[list[int], list[int]]:
             fw.build_uart_tx(msg=b"WF").assemble(),
             fw.build_uart_rx(nbytes=2).assemble(),
         )
+    if demo == "uart_err":
+        return (
+            fw.build_uart_tx(msg=b"E", inject_framing_err=True).assemble(),
+            fw.build_uart_rx(nbytes=1).assemble(),
+        )
     if demo == "spi":
         return (
             fw.build_spi_controller(mode=0, tx_bytes=[0xA5, 0x3C], half_cyc=8).assemble(),
             fw.build_spi_target(mode=0, tx_bytes=[0x5A, 0xC3]).assemble(),
+        )
+    if demo == "qspi":
+        return (
+            fw.build_qspi_controller(tx_nibbles=[0xA, 0x5, 0xC, 0x3], half_cyc=8).assemble(),
+            fw.build_qspi_target(n_nibbles=4, pmem_base=0x20).assemble(),
         )
     if demo == "i2c":
         return (
@@ -240,6 +281,18 @@ def build_demo_programs(demo: str) -> tuple[list[int], list[int]]:
                 dyn_addr7=0x2A, data_bytes=(0xA5, 0x5B), half_cyc_od=64, half_cyc_pp=8
             ).assemble(),
             fw.build_i3c_target(dyn_addr7=0x2A, num_bytes=2, pmem_base=0x34).assemble(),
+        )
+    if demo == "i3c_err":
+        return (
+            fw.build_i3c_controller(
+                dyn_addr7=0x2A, data_bytes=(0xA5, 0x5B), half_cyc_od=64, half_cyc_pp=8, corrupt_tbit_idx=1
+            ).assemble(),
+            fw.build_i3c_target(dyn_addr7=0x2A, num_bytes=2, pmem_base=0x34).assemble(),
+        )
+    if demo == "mitm":
+        return (
+            _build_mitm_target_tx_with_trig(0xA5).assemble(),
+            fw.build_mitm_injector_pe(glitch_delay_cyc=16, glitch_width_cyc=20).assemble(),
         )
     if demo == "eth10":
         _, words = fw.build_eth_frame_words()
@@ -287,9 +340,13 @@ def run_demo(client: ZyboHilClient, demo: str, timeout_s: float = 2.0) -> Dict[s
     }
     if demo == "uart":
         res["rx_bytes"] = [chr(client.read_pmem_word(i) & 0xFF) for i in range(2)]
+    elif demo == "uart_err":
+        res["rx_word"] = hex(client.read_pmem_word(0))
     elif demo == "spi":
         res["ctrl_rx"] = [hex(client.read_pmem_word(i)) for i in range(2)]
         res["targ_rx"] = [hex(client.read_pmem_word(0x10 + i)) for i in range(2)]
+    elif demo == "qspi":
+        res["qspi_nibbles"] = [hex(client.read_pmem_word(0x20 + i)) for i in range(4)]
     elif demo == "i2c":
         res["targ_pmem"] = hex(client.read_pmem_word(0x22))
     elif demo == "usb":
@@ -308,7 +365,7 @@ def run_demo(client: ZyboHilClient, demo: str, timeout_s: float = 2.0) -> Dict[s
             (f"+{(w >> 8) & 0xFF}", f"P=0x{w & 0xFF:02X}")
             for w in (client.read_pmem_word(0x80 + i) for i in range(min(wr_off, 8)))
         ]
-    elif demo == "i3c":
+    elif demo in ("i3c", "i3c_err"):
         res["targ_pmem"] = [hex(client.read_pmem_word(0x34 + i)) for i in range(2)]
     elif demo == "eth10":
         frame, eth_words = fw.build_eth_frame_words()

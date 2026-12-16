@@ -37,7 +37,7 @@ RP2040 PIO is an extraordinary synchronous shift-register engine, but modern wir
 
 ## Live Hardware Validation (Zybo Z7-10 + Saleae Logic 2)
 
-All 8 runnable HIL demos (`uart`, `spi`, `i2c`, `i3c`, `canfd`, `usb`, `eth10`, `sniffer`) were executed on a **Digilent Zybo Z7-10 (`xc7z010clg400-1`, 60 MHz)** over `COM9` (`tools/zybo_hil.py`), with live digital outputs probed off **Pmod JC Pins 1–5** using a physical **Saleae Logic** analyzer (`A56E547E0D8A2A62`). See [`docs/hardware_captures.md`](docs/hardware_captures.md) for full decoded tables, wiring diagrams, and hardware signal-integrity notes.
+All **12 hardware HIL demos** (covering all **10 protocol suites** plus 2 fault-injection tests) were executed live on a **Digilent Zybo Z7-10 (`xc7z010clg400-1`, 60 MHz)** over `COM9` (`tools/zybo_hil.py`), with live digital outputs probed off **Pmod JC Pins 1–8 (`Ch 0..5`)** using a physical **Saleae Logic** analyzer (`A56E547E0D8A2A62`). See [`docs/hardware_captures.md`](docs/hardware_captures.md) for full decoded tables and wiring.
 
 | Demo | Zybo On-Chip Verification | Live Saleae Logic 2 Hardware Capture |
 | :--- | :--- | :--- |
@@ -49,11 +49,15 @@ All 8 runnable HIL demos (`uart`, `spi`, `i2c`, `i3c`, `canfd`, `usb`, `eth10`, 
 | **`usb`** (`12 Mbps`) | `ack_pid=0xd2`, `rx_data16=0x7eff` | `USB LS/FS` decoded **`OUT 0x15 EP2 (CRC5 0x03)` → `DATA0 0xFF 0x7E (CRC16 0x9F3F)`** |
 | **`eth10`** (`Tier 2`) | `rx_match=True`, `wire_fcs=0xAC914B58`, `nlp=3` | Differential `TD+/TD-`: **`NLP → 7×0x55 → 0xD5 → Frame ('WF10') → 0xAC914B58`** |
 | **`sniffer`** (`RLE`) | `pe0=0x5A00`, `pe1=0xCAFE`, `trace_words=6` | `7` live edges on `JC[0..1]` synced with RLE `PMEM` deltas |
+| **`qspi`** (`4-bit`) | `pe0=0x0004`, `pe1=0x0004`, `nibbles=['0xa','0x5','0xc','0x3']` | 6-ch wire sample (`IO[3:0]`, `SCK`, `CS_N`): **`['0xa', '0x5', '0xc', '0x3']`** |
+| **`mitm`** (`Glitch`) | `status=0x0007`, `pe0=0x00A5`, `pe1=0xFA17` | `Async Serial` **`0xA5`** followed by `@DEADLINE` dominant-low glitch |
+| **`i3c_err`** (`Parity`) | `pe0=0x0000`, `pe1=0xE05B`, `pmem=['0x1a5','0x5b']` | `I2C` flagged corrupt `T=1` on `0x5B` after valid `0xA5` (`T=1`) |
+| **`uart_err`** (`Framing`) | `pe0=0x0001`, `pe1=0x8001`, `rx_word=0x45` | `Async Serial` **`0x45 ('E')`** with **`error: framing`** |
 
 ### Captured Hardware Waveforms (Rendered from Real Saleae CSV Exports)
 
 <details open>
-<summary>Expand/Collapse all 8 Saleae Hardware Waveform Captures</summary>
+<summary>Expand/Collapse all 12 Saleae Hardware Waveform Captures</summary>
 
 | | |
 | :---: | :---: |
@@ -61,6 +65,8 @@ All 8 runnable HIL demos (`uart`, `spi`, `i2c`, `i3c`, `canfd`, `usb`, `eth10`, 
 | ![I2C Stretch](docs/captures/03_i2c_stretch.svg) | ![MIPI I3C SDR](docs/captures/04_i3c_sdr.svg) |
 | ![CAN-FD BRS](docs/captures/05_canfd_arb_brs.svg) | ![USB 1.1 FS 12 Mbps](docs/captures/06_usb_fs_12mbps.svg) |
 | ![10BASE-T Ethernet](docs/captures/07_eth10_manchester.svg) | ![Triggered RLE Sniffer](docs/captures/08_sniffer_rle.svg) |
+| ![QSPI 4-Bit 6-Ch](docs/captures/09_qspi_4bit.svg) | ![MITM Fault Injector](docs/captures/10_mitm_glitch.svg) |
+| ![I3C Parity Error](docs/captures/11_i3c_parity_err.svg) | ![UART Framing Error](docs/captures/12_uart_framing_err.svg) |
 
 </details>
 
@@ -80,7 +86,7 @@ Every assertion in `test/test.py`, `test/test_protocols.py`, and `test/test_tier
 | **Tier 1 Protocols (RTL)** | `make test-protocols` | UART, SPI 0–3, QSPI, I2C, USB FS 12M, CAN-FD, Sniffer, MITM Injector (`8/8`) |
 | **Tier 2 on Frozen GDS Architecture** | `make test-tier2` | MIPI I3C SDR (+ negative parity-error test) & 10BASE-T Ethernet (`2/2`, **0 RTL edits**) |
 | **Post-Layout Gate-Level Sim** | `make test-gl test-gl-protocols test-gl-tier2` | Full IHP SG13CMOS5L stdcell + SRAM netlist GLS (`4/4` + `8/8` + `2/2` = **`14/14` PASS**) |
-| **Host Loaders (Offline)** | `py tools/rp2350_loader.py --selftest`<br>`py tools/zybo_hil.py --dry-run` | RP2350 48-bit Host SPI selftest & 8-demo Zybo HIL assembly/framing check (`PASS`) |
+| **Host Loaders (Offline)** | `py tools/rp2350_loader.py --selftest`<br>`py tools/zybo_hil.py --dry-run` | RP2350 48-bit Host SPI selftest & 12-demo Zybo HIL assembly/framing check (`PASS`) |
 
 ---
 

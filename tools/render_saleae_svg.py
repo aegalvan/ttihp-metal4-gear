@@ -15,6 +15,8 @@ COLORS = [
     "#4ade80",  # Ch 1: emerald green
     "#facc15",  # Ch 2: amber gold
     "#f472b6",  # Ch 3: magenta rose
+    "#a78bfa",  # Ch 4: violet (QSPI SCK)
+    "#fb923c",  # Ch 5: orange (QSPI CS_N)
 ]
 
 BG = "#0d1117"
@@ -80,16 +82,26 @@ def load_decoder_annotations(
         dur = max(float(r.get("duration", "0") or 0), 1e-7)
         t1 = t0 + dur
         rtype = r.get("type", "")
-        if kind == "uart":
+        if kind in ("uart", "uart_err"):
             val = int(r["data"], 16)
             ch = chr(val) if 32 <= val < 127 else ""
             lbl = f"{r['data']} '{ch}'" if ch else r["data"]
-            badges.append((t0, t1, lbl, "#38bdf8"))
+            err = r.get("error", "")
+            if err:
+                lbl = f"{lbl} ({err} ERR -> 0x8001)"
+                badges.append((t0, t1, lbl, "#f87171"))
+            else:
+                badges.append((t0, t1, lbl, "#38bdf8"))
+        elif kind == "mitm":
+            if len(badges) == 0:
+                badges.append((t0, t1, f"Target {r['data']} (Trigger Byte)", "#38bdf8"))
+            else:
+                badges.append((t0, t1, "@DEADLINE Glitch Injected -> 0xFA17", "#f87171"))
         elif kind == "spi":
             if rtype == "result":
                 lbl = f"MOSI {r['mosi']} / MISO {r['miso']}"
                 badges.append((t0, t1, lbl, "#4ade80"))
-        elif kind in ("i2c", "i3c"):
+        elif kind in ("i2c", "i3c", "i3c_err"):
             if rtype == "start":
                 lbl = "S" if not badges else "Sr"
                 badges.append((t0 - 2e-7, t0 + 4e-7, lbl, "#facc15"))
@@ -103,10 +115,17 @@ def load_decoder_annotations(
                 if kind == "i3c":
                     tbit = "T=0 OK" if r.get("ack") == "true" else "T=1 OK"
                     lbl = f"{r['data']} ({tbit})"
+                    badges.append((t0, t1, lbl, "#4ade80"))
+                elif kind == "i3c_err":
+                    is_last = (r.get("data") == "0x5B")
+                    if is_last:
+                        badges.append((t0, t1, f"{r['data']} (BAD T=1 -> 0xE05B)", "#f87171"))
+                    else:
+                        badges.append((t0, t1, f"{r['data']} (T=1 OK)", "#4ade80"))
                 else:
                     ack = "ACK" if r.get("ack") == "true" else "NACK"
                     lbl = f"{r['data']} ({ack})"
-                badges.append((t0, t1, lbl, "#4ade80"))
+                    badges.append((t0, t1, lbl, "#4ade80"))
         elif kind == "canfd":
             if rtype == "identifier_field":
                 id_hex = hex(int(r["identifier"], 16))
@@ -158,6 +177,14 @@ def render_svg(
         badges = [
             (t_first, w_end - w_span * 0.06, "PE0 Pulses -> PE1 Pattern Match + 6 RLE Edges", "#38bdf8")
         ]
+    elif dec_kind == "qspi" and not badges:
+        # Derive nibble windows directly from rising edges of SCK (idx=4) while CS_N (idx=5) == 0
+        for idx_t in range(1, len(timeline) - 1):
+            t_cur, v_cur = timeline[idx_t]
+            _, v_prev = timeline[idx_t - 1]
+            if len(v_cur) >= 6 and v_prev[4] == 0 and v_cur[4] == 1 and v_cur[5] == 0:
+                nib = v_cur[0] | (v_cur[1] << 1) | (v_cur[2] << 2) | (v_cur[3] << 3)
+                badges.append((t_cur - 1.2e-7, t_cur + 1.5e-7, f"Nib 0x{nib:X}", "#4ade80"))
 
     width = 960
     left_m = 135
@@ -380,6 +407,50 @@ def main() -> int:
             ["Ch0 JC0 SIG0", "Ch1 JC1 SIG1"],
             None,
             "sniffer",
+        ),
+        (
+            "09_qspi_4bit.svg",
+            "09. QSPI 4-Bit Parallel Transfer (6 Channels on Pmod JC Pins 1-8)",
+            "Ch0..3=IO[0..3], Ch4=SCK (Pin 7), Ch5=CS_N (Pin 8) | Zybo PMEM=['0xa','0x5','0xc','0x3'] | 24 MS/s",
+            "Saleae 6-ch wire sample on rising SCK: nibbles ['0xa', '0x5', '0xc', '0x3'] (exact match)",
+            os.path.join(args.src, "qspi", "raw", "digital.csv"),
+            [0, 1, 2, 3, 4, 5],
+            ["Ch0 JC0 IO0", "Ch1 JC1 IO1", "Ch2 JC2 IO2", "Ch3 JC3 IO3", "Ch4 JC4 SCK", "Ch5 JC5 CS_N"],
+            None,
+            "qspi",
+        ),
+        (
+            "10_mitm_glitch.svg",
+            "10. Dual-Core MITM @DEADLINE Fault Injector",
+            "Ch0=P[0] (JC[0]) | PE0 emits 0xA5 + fires TRIG[0] -> PE1 pulls P[0]=0 @DEADLINE (0xFA17) | 24 MS/s",
+            "Saleae Async Serial + wire trace: clean 0xA5 frame followed immediately by @DEADLINE dominant-low glitch",
+            os.path.join(args.src, "mitm", "raw", "digital.csv"),
+            [0],
+            ["Ch0 JC0 BUS"],
+            os.path.join(args.src, "mitm", "decoded.csv"),
+            "mitm",
+        ),
+        (
+            "11_i3c_parity_err.svg",
+            "11. Negative Test: MIPI I3C SDR Corrupt Odd-Parity T-Bit",
+            "Ch0=SCL, Ch1=SDA | Byte 1 (0x5B) injected with wrong T=1 bit | Zybo PE1=0xE05B, PMEM=['0x1a5','0x5b']",
+            "Saleae I2C decoder: 0x7E+W ACK -> Sr -> 0x2A+W ACK -> 0xA5 (T=1 OK) -> 0x5B (corrupt T=1 flagged)",
+            os.path.join(args.src, "i3c_err", "raw", "digital.csv"),
+            [0, 1],
+            ["Ch0 JC0 SCL", "Ch1 JC1 SDA"],
+            os.path.join(args.src, "i3c_err", "decoded.csv"),
+            "i3c_err",
+        ),
+        (
+            "12_uart_framing_err.svg",
+            "12. Negative Test: UART 8N1 Stop-Bit Framing Error",
+            "Ch0=P[0] (JC[0]) | PE0 drives stop=0 on 'E' (0x45) -> PE1 flags 0x8001 | 16 MS/s",
+            "Saleae Async Serial decoder: 0x45 ('E') flagged with error='framing' | PE1 rx_word=0x45",
+            os.path.join(args.src, "uart_err", "raw", "digital.csv"),
+            [0],
+            ["Ch0 JC0 TX/RX"],
+            os.path.join(args.src, "uart_err", "decoded.csv"),
+            "uart_err",
         ),
     ]
 
