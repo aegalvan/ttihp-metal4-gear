@@ -26,6 +26,11 @@
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
 
+  "//": "Exclude sg13cmos5l_IOPad* cells: LibreLane 3.1.0 includes PAD_LIBS in SYNTH_LIBS and IHP sg13cmos5l synth_exclude.cells omits them.",
+  "EXTRA_EXCLUDED_CELLS": [
+    "sg13cmos5l_IOPad*"
+  ],
+
   "CLOCK_PORT": "clk",
 
   "//": "======== IHP SRAM macros (4x RM_IHPSG13_1P_256x16_c2_bm_bist) ========",
