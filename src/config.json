@@ -34,7 +34,7 @@
     "flow": "Classic",
     "substituting_steps": {
       "+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes",
-      "+OpenROAD.RepairAntennas": "OpenROAD.GlobalRouting",
+      "+OpenROAD.RepairAntennasPostGRT": "OpenROAD.GlobalRouting",
       "+OpenROAD.ResizerTimingPostGRT": "OpenROAD.GlobalRouting"
     }
   },
@@ -93,7 +93,7 @@
 
   "RUN_MAGIC_DRC": 0,
   "ERROR_ON_ILLEGAL_OVERLAPS": 0,
-  "//": "LibreLane 3.1.0.dev8 OpenROAD PSM flags VPWR stripes crossing the SRAM LEF Metal4 OBS keepout (y=39.085..45.205, where GDS has no metal) as PSM-0043; Netgen.LVS verifies actual GDS power connectivity.",
+  "//": "LibreLane 3.1.0 OpenROAD PSM flags VPWR stripes crossing the SRAM LEF Metal4 OBS keepout (y=39.085..45.205, where GDS has no metal) as PSM-0043; Netgen.LVS verifies actual GDS power connectivity.",
   "RUN_IRDROP_REPORT": 0,
 
   "//": "========================================================",
