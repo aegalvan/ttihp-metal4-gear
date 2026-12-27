@@ -1,5 +1,5 @@
 {
-  "//": "WireForge LibreLane configuration for IHP SG13CMOS5L (8x4 tiles, 4x 256x16 SRAM)",
+  "//": "Metal Gear (tt_um_metal4_gear) LibreLane configuration for IHP SG13CMOS5L (8x4 tiles, 4x 256x16 SRAM)",
 
   "PL_TARGET_DENSITY_PCT": 48,
 

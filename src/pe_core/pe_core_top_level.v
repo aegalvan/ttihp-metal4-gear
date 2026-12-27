@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * pe_core_top_level.v — Protocol Engine top-level integrating pe_core_reg,

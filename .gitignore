@@ -21,3 +21,14 @@ formal/pin_ownership/
 formal/fifo_safety/
 formal/reset_safety/
 formal/arbiter_liveness/
+
+# Vivado / Vitis build artifacts
+.Xil/
+vivado*.jou
+vivado*.log
+*.str
+fpga/zybo_z7/vivado_proj/
+fpga/zybo_z7/vitis_ws/
+fpga/zybo_z7/*.bit
+fpga/zybo_z7/*.xsa
+**/__pycache__/

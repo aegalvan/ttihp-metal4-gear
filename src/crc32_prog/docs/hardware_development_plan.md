@@ -14,6 +14,6 @@ flowchart LR
 ```
 
 ## 2. Module Decomposition
-- [crc32_prog_top_level.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/crc32_prog/crc32_prog_top_level.v)
-- [crc32_prog_ctrl.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/crc32_prog/crc32_prog_ctrl.v)
-- [crc32_prog_reg.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/crc32_prog/crc32_prog_reg.v)
+- [crc32_prog_top_level.v](../crc32_prog_top_level.v)
+- [crc32_prog_ctrl.v](../crc32_prog_ctrl.v)
+- [crc32_prog_reg.v](../crc32_prog_reg.v)

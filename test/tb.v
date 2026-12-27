@@ -23,7 +23,7 @@ module tb ();
   // Wire-level bidirectional pad resolution: driven bits reflect uio_out back to uio_in
   wire [7:0] uio_pad = (uio_oe & uio_out) | (~uio_oe & uio_in);
 
-  tt_um_wireforge user_project (
+  tt_um_metal4_gear user_project (
       .ui_in  (ui_in),    // Dedicated inputs
       .uo_out (uo_out),   // Dedicated outputs
       .uio_in (uio_pad),  // IOs: Pad-resolved input path

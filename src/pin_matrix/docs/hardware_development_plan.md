@@ -15,6 +15,6 @@ flowchart LR
 ```
 
 ## 2. Module Decomposition
-- [pin_matrix_top_level.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pin_matrix/pin_matrix_top_level.v)
-- [pin_matrix_ctrl.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pin_matrix/pin_matrix_ctrl.v)
-- [pin_matrix_reg.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pin_matrix/pin_matrix_reg.v)
+- [pin_matrix_top_level.v](../pin_matrix_top_level.v)
+- [pin_matrix_ctrl.v](../pin_matrix_ctrl.v)
+- [pin_matrix_reg.v](../pin_matrix_reg.v)

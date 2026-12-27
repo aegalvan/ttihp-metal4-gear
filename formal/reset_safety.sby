@@ -28,7 +28,7 @@ read -formal pe_core_top_level.v
 read -formal trace_unit_ctrl.v
 read -formal trace_unit_reg.v
 read -formal trace_unit_top_level.v
-read -formal -DSYNTH_FPGA tt_um_wireforge.v
+read -formal -DSYNTH_FPGA tt_um_metal4_gear.v
 read -formal -sv reset_safety_fv.v
 prep -top reset_safety_fv
 
@@ -55,5 +55,5 @@ prep -top reset_safety_fv
 ../src/trace_unit/trace_unit_ctrl.v
 ../src/trace_unit/trace_unit_reg.v
 ../src/trace_unit/trace_unit_top_level.v
-../src/tt_um_wireforge.v
+../src/tt_um_metal4_gear.v
 reset_safety_fv.v

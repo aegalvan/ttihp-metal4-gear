@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * pe_core_ctrl.v — Full WireForge-16 v2 ISA decoder, 16-bit ALU, branch/loop

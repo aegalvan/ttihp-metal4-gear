@@ -1,8 +1,8 @@
 # Tiny Tapeout project information
 project:
-  title:        "WireForge - Programmable Protocol Emulator ASIC"
-  author:       "WireForge Contributors"
-  discord:      ""
+  title:        "Metal Gear — Reprogrammable Protocol Emulator"
+  author:       "Adolfo Galvan"
+  discord:      "aegalvan"
   description:  "Dual-PE PRET deadline-scheduled protocol emulator with 1 KB IMEM, 1 KB shared PMEM, PRL-Codec, and GF(2) CRC"
   language:     "Verilog"
   clock_hz:     50000000
@@ -11,11 +11,11 @@ project:
   tiles: "8x4"
 
   # Your top module name must start with "tt_um_".
-  top_module: "tt_um_wireforge"
+  top_module: "tt_um_metal4_gear"
 
   # List your project's source files here (must be in ./src).
   source_files:
-    - "tt_um_wireforge.v"
+    - "tt_um_metal4_gear.v"
     - "sram_bb.v"
     - "host_spi/host_spi_top_level.v"
     - "host_spi/host_spi_reg.v"

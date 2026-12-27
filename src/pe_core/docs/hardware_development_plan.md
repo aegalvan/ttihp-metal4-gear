@@ -14,6 +14,6 @@ flowchart LR
 ```
 
 ## 2. Module Decomposition
-- [pe_core_top_level.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pe_core/pe_core_top_level.v)
-- [pe_core_reg.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pe_core/pe_core_reg.v)
-- [pe_core_ctrl.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pe_core/pe_core_ctrl.v)
+- [pe_core_top_level.v](../pe_core_top_level.v)
+- [pe_core_reg.v](../pe_core_reg.v)
+- [pe_core_ctrl.v](../pe_core_ctrl.v)

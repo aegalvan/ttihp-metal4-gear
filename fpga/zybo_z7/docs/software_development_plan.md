@@ -1,4 +1,4 @@
-# WireForge Zybo Z7-10 Software Development Plan
+# Metal Gear Zybo Z7-10 Software Development Plan
 
 ## 1. Software Architecture Overview
 
@@ -15,7 +15,7 @@ sequenceDiagram
     participant UART as USB-UART (115200 8N1)
     participant PS7 as Zynq PS7 C App (main.c)
     participant SPI as EMIO GPIO (Bank 2)
-    participant ASIC as tt_um_wireforge @ 60 MHz
+    participant ASIC as tt_um_metal4_gear @ 60 MHz
 
     Py->>UART: "PING\n"
     UART->>PS7: "PING"

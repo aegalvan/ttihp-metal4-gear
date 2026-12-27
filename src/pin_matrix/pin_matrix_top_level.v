@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * pin_matrix_top_level.v — Atomic Pin Matrix, input conditioning, pattern

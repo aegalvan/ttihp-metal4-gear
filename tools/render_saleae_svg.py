@@ -309,7 +309,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Render Saleae Logic CSV captures to docs/captures/*.svg")
     parser.add_argument(
         "--src",
-        default=r"c:\Users\viper\.gemini\antigravity\brain\7d1a6f0d-ab02-48e8-b384-b6a022271a28\scratch\saleae_captures",
+        default=os.environ.get("SALEAE_CAPTURE_DIR", "saleae_captures"),
         help="Directory containing captured Saleae folders",
     )
     parser.add_argument(

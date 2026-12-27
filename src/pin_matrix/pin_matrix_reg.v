@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * pin_matrix_reg.v — Registered pin output ownership banks, 2-FF input

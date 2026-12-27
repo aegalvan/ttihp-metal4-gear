@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * pmem_arbiter_top_level.v — Shared 1 KB PMEM (pmem_lo + pmem_hi) 4-port arbiter.

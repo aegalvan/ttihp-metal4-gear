@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WireForge Zybo Z7-10 USB-UART Hardware-in-the-Loop (HIL) Host Runner."""
+"""Metal Gear Zybo Z7-10 USB-UART Hardware-in-the-Loop (HIL) Host Runner."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def format_spi_cmd(cmd: int, ctrl: int, addr: int, data16: int) -> str:
 
 
 class MockZyboTransport:
-    """Cycle-free dry-run mock mirroring Vitis main.c + tt_um_wireforge SPI registers."""
+    """Cycle-free dry-run mock mirroring Vitis main.c + tt_um_metal4_gear SPI registers."""
 
     def __init__(self) -> None:
         self.rst_n = 1
@@ -138,7 +138,7 @@ class SerialZyboTransport:
 
 
 class ZyboHilClient:
-    """High-level WireForge HIL driver built atop 48-bit SPI-over-UART."""
+    """High-level Metal Gear HIL driver built atop 48-bit SPI-over-UART."""
 
     def __init__(self, transport) -> None:
         self.tr = transport
@@ -418,7 +418,7 @@ def run_dry_run_selftest() -> None:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="WireForge Zybo Z7-10 HIL Runner")
+    parser = argparse.ArgumentParser(description="Metal Gear Zybo Z7-10 HIL Runner")
     parser.add_argument("--dry-run", action="store_true", help="Run protocol/SPI packing self-test offline")
     parser.add_argument("--port", help="Serial port (e.g. COM9 or /dev/ttyUSB1)")
     parser.add_argument("--baud", type=int, default=115200, help="UART baud rate (default: 115200)")
@@ -442,7 +442,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             client.reset_pulse()
             cid = client.read_chip_id()
-            print(f"WireForge CHIP_ID = 0x{cid:04X} (expected 0x{CHIP_ID_EXPECTED:04X})")
+            print(f"Metal Gear CHIP_ID = 0x{cid:04X} (expected 0x{CHIP_ID_EXPECTED:04X})")
             if cid != CHIP_ID_EXPECTED:
                 return 1
             print("Status:", tr.exchange("STAT"))

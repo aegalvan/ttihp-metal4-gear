@@ -1,10 +1,10 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
- * Vitis Bare-Metal PS7 Firmware for WireForge HIL on Digilent Zybo Z7-10.
+ * Vitis Bare-Metal PS7 Firmware for Metal Gear HIL on Digilent Zybo Z7-10.
  * Bridges 115200-baud USB-UART commands (tools/zybo_hil.py) to EMIO GPIO SPI
- * Mode-0 transactions against tt_um_wireforge @ 60 MHz FCLK_CLK0.
+ * Mode-0 transactions against tt_um_metal4_gear @ 60 MHz FCLK_CLK0.
  *
  * EMIO GPIO Bank 2 Pin Map (logical XGpioPs pin = 54 + EMIO_IDX):
  *   Outputs (PS -> PL):

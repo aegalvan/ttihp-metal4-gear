@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * zybo_z7_reg.v — Synchronizer flops for Zybo Z7-10 pushbuttons, 60 MHz LED

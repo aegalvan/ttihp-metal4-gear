@@ -13,6 +13,6 @@ flowchart LR
 ```
 
 ## 2. Module Decomposition
-- [prl_codec_shifter_top_level.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/prl_codec_shifter/prl_codec_shifter_top_level.v)
-- [prl_codec_shifter_ctrl.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/prl_codec_shifter/prl_codec_shifter_ctrl.v)
-- [prl_codec_shifter_reg.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/prl_codec_shifter/prl_codec_shifter_reg.v)
+- [prl_codec_shifter_top_level.v](../prl_codec_shifter_top_level.v)
+- [prl_codec_shifter_ctrl.v](../prl_codec_shifter_ctrl.v)
+- [prl_codec_shifter_reg.v](../prl_codec_shifter_reg.v)

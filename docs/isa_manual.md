@@ -1,4 +1,4 @@
-# WireForge-16 v2 Instruction Set & Host Interface Manual
+# Metal Gear (WireForge-16 v2) Instruction Set & Host Interface Manual
 
 Every instruction in `WireForge-16 v2` is **16 bits wide** (`[15:12]` = 4-bit primary opcode `Op`), stored in dedicated `256×16` instruction SRAMs (`imem0`, `imem1`).
 

@@ -1,14 +1,14 @@
-# WireForge Real Hardware Captures (Zybo Z7-10 + Saleae Logic 2)
+# Metal Gear Real Hardware Captures (Zybo Z7-10 + Saleae Logic 2)
 
-Every protocol below ran live on the **Digilent Zybo Z7-10 (`xc7z010clg400-1`, `60.0 MHz` `FCLK_CLK0`)** via [zybo_hil.py](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/tools/zybo_hil.py) (`COM9`), with physical digital signals probed directly off **Pmod JC Pins 1–8** using a **Saleae Logic** analyzer (`deviceId=A56E547E0D8A2A62`).
+Every protocol below ran live on the **Digilent Zybo Z7-10 (`xc7z010clg400-1`, `60.0 MHz` `FCLK_CLK0`)** via [zybo_hil.py](../tools/zybo_hil.py) (`COM9`), with physical digital signals probed directly off **Pmod JC Pins 1–8** using a **Saleae Logic** analyzer (`deviceId=A56E547E0D8A2A62`).
 
-All vector waveforms below were rendered directly from the exported Saleae Logic 2 raw CSV transition logs (`digital.csv`) and Saleae analyzer tables (`decoded.csv`) using [render_saleae_svg.py](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/tools/render_saleae_svg.py).
+All vector waveforms below were rendered directly from the exported Saleae Logic 2 raw CSV transition logs (`digital.csv`) and Saleae analyzer tables (`decoded.csv`) using [render_saleae_svg.py](../tools/render_saleae_svg.py).
 
 ---
 
 ## Physical Setup: Zybo Z7-10 Pmod `JC` → Saleae Logic
 
-| Pmod `JC` Pin | FPGA Pin ([zybo_z7_10.xdc](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/fpga/zybo_z7/zybo_z7_10.xdc)) | WireForge Signal | Saleae Probe | Protocols Exercised |
+| Pmod `JC` Pin | FPGA Pin ([zybo_z7_10.xdc](../fpga/zybo_z7/zybo_z7_10.xdc)) | Metal Gear Signal | Saleae Probe | Protocols Exercised |
 | :---: | :---: | :---: | :---: | :--- |
 | **Pin 1** | `V15` (`jc[0]`, `PULLUP`) | `P[0]` | **Ch 0** | UART TX/RX, SPI SCK, QSPI IO0, I2C/I3C SCL, USB D+, CAN-FD, Sniffer, MITM |
 | **Pin 2** | `W15` (`jc[1]`, `PULLUP`) | `P[1]` | **Ch 1** | SPI MOSI, QSPI IO1, I2C/I3C SDA, USB D-, Sniffer |

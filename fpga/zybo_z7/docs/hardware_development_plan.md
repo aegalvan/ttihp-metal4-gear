@@ -1,15 +1,15 @@
-# WireForge Zybo Z7-10 Hardware Development Plan
+# Metal Gear Zybo Z7-10 Hardware Development Plan
 
 ## 1. Purpose & Target Platform
 
-This document specifies the **Hardware-in-the-Loop (HIL)** FPGA integration of the **WireForge** (`tt_um_wireforge`) protocol emulator ASIC onto the **Digilent Zybo Z7-10** (`xc7z010clg400-1`).
+This document specifies the **Hardware-in-the-Loop (HIL)** FPGA integration of the **Metal Gear** (`tt_um_metal4_gear`) protocol emulator ASIC onto the **Digilent Zybo Z7-10** (`xc7z010clg400-1`).
 
 - **ASIC Parity:** The exact Verilog-2005 core RTL in `src/` runs unchanged on the FPGA at `60.000 MHz` (`FCLK_CLK0` from Zynq PS7), swapping only the four `RM_IHPSG13_1P_256x16_c2_bm_bist` ASIC SRAM hard macros for synchronous Block RAM wrappers (`src/wf_bram_256x16.v`) under `` `define SYNTH_FPGA ``.
 - **Modular Structure:**
   - `fpga/zybo_z7/zybo_z7_board_top.v` — Zynq-7000 board top connecting `wf_ps7_bd`, Xilinx `IOBUF`/`IBUF`/`OBUF` pad primitives, and `zybo_z7_top_level`.
-  - `fpga/zybo_z7/zybo_z7_top_level.v` — Lint-clean Verilog-2005 HIL subsystem top level wrapping `zybo_z7_reg`, `zybo_z7_ctrl`, and `tt_um_wireforge`.
+  - `fpga/zybo_z7/zybo_z7_top_level.v` — Lint-clean Verilog-2005 HIL subsystem top level wrapping `zybo_z7_reg`, `zybo_z7_ctrl`, and `tt_um_metal4_gear`.
   - `fpga/zybo_z7/zybo_z7_reg.v` — 2-FF pushbutton synchronizer (`btn[3:0]`), 60 MHz clock heartbeat counter (`hb_cnt_q`), and ~17.5 ms SPI `CS_N` activity stretcher (`spi_act_cnt_q`).
-  - `fpga/zybo_z7/zybo_z7_ctrl.v` — Combinational signal mapping between Zynq EMIO GPIO[15:0], Pmods `JC`/`JD`/`JE`, LEDs, and `tt_um_wireforge`.
+  - `fpga/zybo_z7/zybo_z7_ctrl.v` — Combinational signal mapping between Zynq EMIO GPIO[15:0], Pmods `JC`/`JD`/`JE`, LEDs, and `tt_um_metal4_gear`.
 
 ## 2. System Block Architecture
 
@@ -19,7 +19,7 @@ flowchart LR
     PS7 -->|"FCLK_CLK0 (60 MHz)<br/>FCLK_RESET0_N"| ZTOP["zybo_z7_top_level"]
     PS7 -->|"EMIO GPIO[4:0]<br/>SCK, CS_N, MOSI, RST_N, ENA_N"| ZCTRL["zybo_z7_ctrl"]
     ZCTRL -->|"EMIO GPIO[15:8]<br/>MISO, IRQ, O[5:0]"| PS7
-    ZCTRL <--> ASIC["tt_um_wireforge<br/>(PE0, PE1, Trace, PMEM, 4x BRAM)"]
+    ZCTRL <--> ASIC["tt_um_metal4_gear<br/>(PE0, PE1, Trace, PMEM, 4x BRAM)"]
     ZREG["zybo_z7_reg<br/>2-FF btn sync, LED hb, SPI stretch"] --> ZCTRL
     ASIC <-->|"IOBUF JC[7:0]"| JC["High-Speed Pmod JC<br/>P[7:0] Protocol Pins"]
     ASIC -->|"JD[7:0]"| JD["High-Speed Pmod JD<br/>O[5:0], MISO, IRQ"]
@@ -28,7 +28,7 @@ flowchart LR
 
 ## 3. Verified Zybo Z7-10 Pinout (`Digilent Zybo-Z7-Master.xdc`)
 
-| Signal Group | FPGA Pins (`LVCMOS33`) | Direction | WireForge Function |
+| Signal Group | FPGA Pins (`LVCMOS33`) | Direction | Metal Gear Function |
 | :--- | :--- | :--- | :--- |
 | `FCLK_CLK0` / (`sysclk` ref) | Zynq PS7 PLL (`K17` optional) | Input (60 MHz) | Single ASIC system clock domain |
 | `btn[3:0]` | `K18, P16, K19, Y16` | Input (2-FF synced) | `btn[0]` = manual ASIC reset; `btn[3:1]` = reserved |
@@ -44,12 +44,12 @@ flowchart TD
     FRST["PS7 FCLK_RESET0_N"] --> AND_RST["asic_rst_n = FCLK_RESET0_N & EMIO[3] & ~btn_sync2[0]"]
     EMIO3["PS7 EMIO[3] (SOFT_RST_N)"] --> AND_RST
     BTN0["btn[0] -> 2-FF Synchronizer"] --> AND_RST
-    AND_RST --> WF["tt_um_wireforge.rst_n"]
+    AND_RST --> WF["tt_um_metal4_gear.rst_n"]
     FCLK["PS7 FCLK_CLK0 (60.0 MHz / 16.667 ns)"] --> WF
     FCLK --> ZREG["zybo_z7_reg"]
 ```
 
-- Because Zynq EMIO GPIO registers initialize to `0` at power-on, `tt_um_wireforge` stays cleanly held in synchronous reset (`uio_oe == 8'h00`) until Vitis `main.c` sets `HOST_CS_N = 1` and releases `SOFT_RST_N = 1`.
+- Because Zynq EMIO GPIO registers initialize to `0` at power-on, `tt_um_metal4_gear` stays cleanly held in synchronous reset (`uio_oe == 8'h00`) until Vitis `main.c` sets `HOST_CS_N = 1` and releases `SOFT_RST_N = 1`.
 - All four `256x16` SRAM instances (`imem0`, `imem1`, `pmem_lo`, `pmem_hi`) preserve exact 1-cycle synchronous read/write and bit-mask semantics using `src/wf_bram_256x16.v`.
 
 ## 5. Local Vivado 2022.1 Build Flow

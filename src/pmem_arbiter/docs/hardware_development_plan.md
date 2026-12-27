@@ -19,6 +19,6 @@ flowchart LR
 ```
 
 ## 2. Module Decomposition
-- [pmem_arbiter_top_level.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pmem_arbiter/pmem_arbiter_top_level.v)
-- [pmem_arbiter_ctrl.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pmem_arbiter/pmem_arbiter_ctrl.v)
-- [pmem_arbiter_reg.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/pmem_arbiter/pmem_arbiter_reg.v)
+- [pmem_arbiter_top_level.v](../pmem_arbiter_top_level.v)
+- [pmem_arbiter_ctrl.v](../pmem_arbiter_ctrl.v)
+- [pmem_arbiter_reg.v](../pmem_arbiter_reg.v)

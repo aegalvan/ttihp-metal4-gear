@@ -25,12 +25,23 @@ def main() -> int:
         info = yaml.safe_load(f)
     with open(os.path.join(ROOT, "src", "config.json"), encoding="utf-8") as f:
         cfg = json.load(f)
-    with open(os.path.join(ROOT, "src", "tt_um_wireforge.v"), encoding="utf-8") as f:
+    proj = info["project"]
+    top_module = proj["top_module"]
+    assert isinstance(top_module, str) and re.fullmatch(r"tt_um_[a-z0-9_]+", top_module), (
+        f"Invalid top_module {top_module}"
+    )
+    assert f"{top_module}.v" in proj["source_files"], (
+        f"{top_module}.v missing from info.yaml source_files"
+    )
+    rtl_path = os.path.join(ROOT, "src", f"{top_module}.v")
+    assert os.path.exists(rtl_path), f"Missing top-level RTL file: {rtl_path}"
+    with open(rtl_path, encoding="utf-8") as f:
         rtl = f.read()
 
-    proj = info["project"]
     assert proj["tiles"] == "8x4", f"Expected tiles 8x4, got {proj['tiles']}"
-    assert proj["top_module"] == "tt_um_wireforge", f"Unexpected top_module {proj['top_module']}"
+    assert re.search(rf"^\s*module\s+{re.escape(top_module)}\b", rtl, re.MULTILINE), (
+        f"Module declaration 'module {top_module}' not found in src/{top_module}.v"
+    )
     assert proj["clock_hz"] == 50000000, f"Unexpected clock_hz {proj['clock_hz']}"
     assert cfg["CLOCK_PERIOD"] == 20.0, f"Unexpected CLOCK_PERIOD {cfg['CLOCK_PERIOD']}"
 
@@ -54,9 +65,9 @@ def main() -> int:
         k_vp = round((x - GRID_X0) / VPITCH)
         err_vp = abs(x - (GRID_X0 + k_vp * VPITCH))
         assert err_vp < 1e-3, f"{name}: X={x} off 44.96 um VPITCH grid by {err_vp:.4f} um"
-        # Verify exact instance name appears unflattened in tt_um_wireforge.v
+        # Verify exact instance name appears unflattened in top-level RTL
         pat = re.compile(rf"RM_IHPSG13_1P_256x16_c2_bm_bist\s+{re.escape(name)}\s*\(")
-        assert pat.search(rtl), f"{name}: instance not found in src/tt_um_wireforge.v"
+        assert pat.search(rtl), f"{name}: instance not found in src/{top_module}.v"
         placed.append((name, x, y, x + MACRO_W, y + MACRO_H, orient))
 
     # Check zero macro-to-macro overlap
@@ -74,7 +85,10 @@ def main() -> int:
         assert f"{name} VPWR VGND VDD! VSS!" in conns, f"Missing VDD! PDN connection for {name}"
         assert f"{name} VPWR VGND VDDARRAY! VSS!" in conns, f"Missing VDDARRAY! PDN connection for {name}"
 
-    print(f"[PASS] Verified 8x4 die ({DIE_W}x{DIE_H} um), 4 aligned SRAM macros, 8 PDN connections, and top-level RTL bindings.")
+    print(
+        f"[PASS] Verified {top_module} on 8x4 die ({DIE_W}x{DIE_H} um), 4 aligned SRAM macros, "
+        f"8 PDN connections, and top-level RTL bindings."
+    )
     return 0
 
 

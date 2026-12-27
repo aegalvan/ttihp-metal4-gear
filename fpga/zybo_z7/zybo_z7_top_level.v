@@ -1,9 +1,9 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * zybo_z7_top_level.v — Lint-clean Verilog-2005 HIL subsystem top level for the
- * Digilent Zybo Z7-10. Wraps tt_um_wireforge (with SYNTH_FPGA BRAM macros) and
+ * Digilent Zybo Z7-10. Wraps tt_um_metal4_gear (with SYNTH_FPGA BRAM macros) and
  * exposes clean I/O/OE buses for zybo_z7_board_top.v.
  */
 
@@ -74,7 +74,7 @@ module zybo_z7_top_level (
         .spi_cs_n_o     (spi_cs_n)
     );
 
-    tt_um_wireforge u_wireforge_asic (
+    tt_um_metal4_gear u_metal4_gear_asic (
         .ui_in   (asic_ui_in),
         .uo_out  (asic_uo_out),
         .uio_in  (asic_uio_in),

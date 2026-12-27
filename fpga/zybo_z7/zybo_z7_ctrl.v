@@ -1,9 +1,9 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * zybo_z7_ctrl.v — Pure combinational pin routing, reset conditioning, and LED
- * telemetry mapping between Zynq PS7 EMIO / Zybo Z7-10 Pmods and tt_um_wireforge.
+ * telemetry mapping between Zynq PS7 EMIO / Zybo Z7-10 Pmods and tt_um_metal4_gear.
  */
 
 `default_nettype none
@@ -27,7 +27,7 @@ module zybo_z7_ctrl (
     input  wire [4:0] je_in_i,
     output wire [2:0] je_spi_probe_o,
 
-    // Connections to tt_um_wireforge ASIC core (under SYNTH_FPGA BRAM macros)
+    // Connections to tt_um_metal4_gear ASIC core (under SYNTH_FPGA BRAM macros)
     output wire       asic_rst_n_o,
     output wire       asic_ena_o,
     output wire [7:0] asic_ui_in_o,

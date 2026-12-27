@@ -1,8 +1,8 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
- * tt_um_wireforge.v — Top-level WireForge v2 ASIC (Tiny Tapeout 8x4, IHP SG13CMOS5L)
+ * tt_um_metal4_gear.v — Top-level Metal Gear Protocol Emulator ASIC (Tiny Tapeout 8x4, IHP SG13CMOS5L)
  *
  * Integrates:
  *   - 2x WireForge-16 v2 Protocol Engines (u_pe0, u_pe1) with PRET deadlines,
@@ -17,7 +17,7 @@
 
 `default_nettype none
 
-module tt_um_wireforge (
+module tt_um_metal4_gear (
     input  wire [7:0] ui_in,    // [0]=HOST_SCK, [1]=HOST_CS_N, [2]=HOST_MOSI, [7:3]=I[4:0]
     output wire [7:0] uo_out,   // [0]=HOST_MISO, [1]=HOST_IRQ, [7:2]=O[5:0]
     input  wire [7:0] uio_in,   // P[7:0] inputs

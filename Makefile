@@ -1,4 +1,4 @@
-# WireForge Root Makefile
+# Metal Gear (tt_um_metal4_gear) Root Makefile
 
 export PATH := /opt/oss-cad-suite/bin:/opt/ttsetup/venv/bin:$(PATH)
 PYTHON ?= python3
@@ -6,6 +6,7 @@ TT_PYTHON ?= /opt/ttsetup/venv/bin/python
 TT_TOOL ?= /opt/ttsetup/tt-support-tools/tt_tool.py
 export PDK ?= ihp-sg13cmos5l
 export PDK_ROOT ?= /opt/ttsetup/pdk
+TOP_MODULE := $(shell sed -n 's/^[[:space:]]*top_module:[[:space:]]*"\([^"]*\)".*/\1/p' info.yaml | head -n 1)
 
 .PHONY: verify test-all test-toolchain test-rtl test-verilator test-fuzz test-protocols test-tier2 lint verify-config formal zybo-bit harden test-gl test-gl-protocols test-gl-tier2 clean
 
@@ -35,7 +36,7 @@ test-tier2:
 	$(MAKE) -C test SIM=verilator COCOTB_TEST_MODULES=test_tier2_protocols
 
 RTL_SRCS := \
-	src/tt_um_wireforge.v \
+	src/$(TOP_MODULE).v \
 	src/host_spi/host_spi_top_level.v src/host_spi/host_spi_reg.v src/host_spi/host_spi_ctrl.v \
 	src/pmem_arbiter/pmem_arbiter_top_level.v src/pmem_arbiter/pmem_arbiter_reg.v src/pmem_arbiter/pmem_arbiter_ctrl.v \
 	src/pin_matrix/pin_matrix_top_level.v src/pin_matrix/pin_matrix_reg.v src/pin_matrix/pin_matrix_ctrl.v \
@@ -73,15 +74,15 @@ harden:
 GL_PDK_ROOT := $(if $(wildcard $(PDK_ROOT)/$(PDK)/libs.ref),$(PDK_ROOT),$(shell ls -d $(PDK_ROOT)/ciel/ihp-sg13/versions/* 2>/dev/null | tail -n 1))
 
 test-gl:
-	cp runs/wokwi/final/nl/tt_um_wireforge.nl.v test/gate_level_netlist.v
+	cp runs/wokwi/final/nl/$(TOP_MODULE).nl.v test/gate_level_netlist.v
 	PDK_ROOT=$(GL_PDK_ROOT) $(MAKE) -C test GATES=yes SIM=icarus
 
 test-gl-protocols:
-	cp runs/wokwi/final/nl/tt_um_wireforge.nl.v test/gate_level_netlist.v
+	cp runs/wokwi/final/nl/$(TOP_MODULE).nl.v test/gate_level_netlist.v
 	PDK_ROOT=$(GL_PDK_ROOT) $(MAKE) -C test GATES=yes SIM=icarus COCOTB_TEST_MODULES=test_protocols
 
 test-gl-tier2:
-	cp runs/wokwi/final/nl/tt_um_wireforge.nl.v test/gate_level_netlist.v
+	cp runs/wokwi/final/nl/$(TOP_MODULE).nl.v test/gate_level_netlist.v
 	PDK_ROOT=$(GL_PDK_ROOT) $(MAKE) -C test GATES=yes SIM=icarus COCOTB_TEST_MODULES=test_tier2_protocols
 
 clean:

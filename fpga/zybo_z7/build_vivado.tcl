@@ -1,4 +1,4 @@
-# Vivado 2022.1 Non-Project/Project Batch Build Script for WireForge on Zybo Z7-10
+# Vivado 2022.1 Non-Project/Project Batch Build Script for Metal Gear (tt_um_metal4_gear) on Zybo Z7-10
 # Usage (PowerShell, run from repo root or fpga/zybo_z7):
 #   & 'C:\Xilinx\Vivado\2022.1\bin\vivado.bat' -mode batch -source fpga/zybo_z7/build_vivado.tcl
 
@@ -22,7 +22,7 @@ if {[llength $zybo_boards] > 0} {
 # Add RTL sources (FPGA build swaps RM_IHPSG13 macros for wf_bram_256x16 under SYNTH_FPGA=1)
 set rtl_files [list \
     "$repo_root/src/wf_bram_256x16.v" \
-    "$repo_root/src/tt_um_wireforge.v" \
+    "$repo_root/src/tt_um_metal4_gear.v" \
     "$repo_root/src/host_spi/host_spi_ctrl.v" \
     "$repo_root/src/host_spi/host_spi_reg.v" \
     "$repo_root/src/host_spi/host_spi_top_level.v" \
@@ -53,7 +53,7 @@ set rtl_files [list \
 add_files -norecurse $rtl_files
 add_files -fileset constrs_1 -norecurse "$script_dir/zybo_z7_10.xdc"
 
-# Enable SYNTH_FPGA=1 so tt_um_wireforge instantiates wf_bram_256x16 instead of IHP blackbox
+# Enable SYNTH_FPGA=1 so tt_um_metal4_gear instantiates wf_bram_256x16 instead of IHP blackbox
 set_property verilog_define {SYNTH_FPGA=1} [current_fileset]
 set_property include_dirs [list "$repo_root/src"] [current_fileset]
 

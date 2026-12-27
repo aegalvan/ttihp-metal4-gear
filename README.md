@@ -1,6 +1,16 @@
-# WireForge
+# Metal Gear — Reprogrammable Protocol Emulator
 
-**WireForge** is an open-source, general-purpose **Protocol Emulator ASIC** built for the **Jane Street × Tiny Tapeout Protocol Emulator Competition** (deadline: January 18, 2027), targeting the **Tiny Tapeout IHP 130nm CMOS5L (`ihp-sg13cmos5l`) March 2027 `8x4` shuttle** (`1724.16 × 710.64 µm`) with full **Digilent Zybo Z7-10 FPGA + Saleae Logic 2** hardware-in-the-loop (HIL) validation.
+[![GDS](https://github.com/aegalvan/ttihp-metal4-gear/actions/workflows/gds.yaml/badge.svg)](https://github.com/aegalvan/ttihp-metal4-gear/actions/workflows/gds.yaml)
+[![Test](https://github.com/aegalvan/ttihp-metal4-gear/actions/workflows/test.yaml/badge.svg)](https://github.com/aegalvan/ttihp-metal4-gear/actions/workflows/test.yaml)
+[![Docs](https://github.com/aegalvan/ttihp-metal4-gear/actions/workflows/docs.yaml/badge.svg)](https://github.com/aegalvan/ttihp-metal4-gear/actions/workflows/docs.yaml)
+
+**Author:** Adolfo Galvan (**Team Metal Four**) · **Top Module:** `tt_um_metal4_gear` · **Repo:** https://github.com/aegalvan/ttihp-metal4-gear
+
+**Metal Gear** is an open-source, general-purpose **Reprogrammable Protocol Emulator ASIC** built for the **Jane Street × Tiny Tapeout Protocol Emulator Competition** (deadline: January 18, 2027), targeting the **Tiny Tapeout IHP 130nm CMOS5L (`ihp-sg13cmos5l`) March 2027 `8x4` shuttle** (`1724.16 × 710.64 µm`) with full **Digilent Zybo Z7-10 FPGA + Saleae Logic 2** hardware-in-the-loop (HIL) validation.
+
+```bash
+git clone https://github.com/aegalvan/ttihp-metal4-gear.git
+```
 
 **Zero Hardcoded Protocols:** All 10 verified protocols — from legacy UART/SPI/QSPI/I2C up through **12 Mbps USB 1.1 Full-Speed**, **CAN-FD with BRS**, **Triggered RLE Sniffer / MITM Fault Injector**, and post-freeze **MIPI I3C Basic (SDR)** & **IEEE 802.3i 10BASE-T Ethernet** — execute purely as reprogrammable `WireForge-16 v2` firmware on top of frozen ASIC silicon.
 
@@ -11,7 +21,7 @@
 | Metric | Value | Source |
 | :--- | :--- | :--- |
 | **Process & Tile Footprint** | `ihp-sg13cmos5l`, `8x4` (`1724.16 × 710.64 µm`, `1,225,260 µm²`) | `info.yaml`, `metrics.json` |
-| **Hard SRAM Macros** | `4× RM_IHPSG13_1P_256x16_c2_bm_bist` (`512 B × 2 IMEM` + `1 KB PMEM`, `A_DLY=1`) | `src/tt_um_wireforge.v` |
+| **Hard SRAM Macros** | `4× RM_IHPSG13_1P_256x16_c2_bm_bist` (`512 B × 2 IMEM` + `1 KB PMEM`, `A_DLY=1`) | `src/tt_um_metal4_gear.v` |
 | **Standard Cells & Utilization** | `45,974` stdcells (`49.81%` stdcell, `54.49%` total incl. SRAMs) | `runs/wokwi/final/metrics.json` |
 | **Signoff Clock Frequency** | **50 MHz** (`20.0 ns`, `WNS = 0`, `TNS = 0` setup & hold across `nom_slow`, `nom_typ`, `nom_fast`) | `metrics.json` + LibreLane STA |
 | **Physical Signoff** | `0` DRC errors, `0` LVS errors, `0` Antenna violations (`352` antenna cells) | `metrics.json` |
@@ -21,9 +31,9 @@
 
 ## What We Did Differently from RP2040 PIO
 
-RP2040 PIO is an extraordinary synchronous shift-register engine, but modern wire protocols (USB Full-Speed, CAN-FD, 10BASE-T Ethernet, MIPI I3C) force PIO firmware to burn tight instruction loops on bit-stuffing, differential signaling, CRC polynomials, or bus contention detection. **WireForge** eliminates those bottlenecks natively:
+RP2040 PIO is an extraordinary synchronous shift-register engine, but modern wire protocols (USB Full-Speed, CAN-FD, 10BASE-T Ethernet, MIPI I3C) force PIO firmware to burn tight instruction loops on bit-stuffing, differential signaling, CRC polynomials, or bus contention detection. **Metal Gear** eliminates those bottlenecks natively:
 
-| Capability | RP2040 PIO | WireForge-16 v2 ASIC |
+| Capability | RP2040 PIO | Metal Gear (`WireForge-16 v2` ISA) |
 | :--- | :--- | :--- |
 | **Timing Model** | Cycle-counting delay slots (`[0..31]`) per instruction | **PRET 24-bit Cycle-Deadline Timer** (`PIN_SET @DEADLINE`, `WAIT_EV` w/ timeout) + **`Q16.8` NCO** & **Edge-Sync DPLL** |
 | **Physical Line Coding** | CPU / lookup tables for NRZI or Manchester | **Orthogonal Hardware `PRL-Codec`**: `NRZ`, `NRZI-0`, `NRZI-1`, `Manchester`/`BMC` (`1/2/4-bit` lanes) |
@@ -74,7 +84,7 @@ All **12 hardware HIL demos** (covering all **10 protocol suites** plus 2 fault-
 
 ## Verification Matrix & Frozen-GDS Reprogrammability
 
-Every assertion in `test/test.py`, `test/test_protocols.py`, and `test/test_tier2_protocols.py` uses **pure black-box Host SPI stimuli and pin observations**, allowing the exact same testbenches to pass identically on behavioral RTL and post-layout IHP 130nm gate-level silicon (`runs/wokwi/final/nl/tt_um_wireforge.nl.v`):
+Every assertion in `test/test.py`, `test/test_protocols.py`, and `test/test_tier2_protocols.py` uses **pure black-box Host SPI stimuli and pin observations**, allowing the exact same testbenches to pass identically on behavioral RTL and post-layout IHP 130nm gate-level silicon (`runs/wokwi/final/nl/tt_um_metal4_gear.nl.v`):
 
 | Layer | Command | Coverage & Result |
 | :--- | :--- | :--- |

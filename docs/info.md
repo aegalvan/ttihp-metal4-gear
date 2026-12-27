@@ -6,9 +6,9 @@ This file is used to generate your project datasheet on Tiny Tapeout.
 
 ## How it works
 
-**WireForge** is a dual-core, general-purpose **Protocol Emulator ASIC** built for the IHP 130nm CMOS5L (`ihp-sg13cmos5l`) `8x4` tile footprint (`1724.16 × 710.64 µm`), signed off cleanly at **50 MHz** across all PVT corners with **4× `RM_IHPSG13_1P_256x16_c2_bm_bist` hard SRAM macros** (2 KB total: two `256×16` private IMEMs and a `1 KB` shared PMEM).
+**Metal Gear — Reprogrammable Protocol Emulator** (`tt_um_metal4_gear`, by **Adolfo Galvan**, Team **Metal Four**, https://github.com/aegalvan/ttihp-metal4-gear) is a dual-core, general-purpose **Protocol Emulator ASIC** built for the IHP 130nm CMOS5L (`ihp-sg13cmos5l`) `8x4` tile footprint (`1724.16 × 710.64 µm`), signed off cleanly at **50 MHz** across all PVT corners with **4× `RM_IHPSG13_1P_256x16_c2_bm_bist` hard SRAM macros** (2 KB total: two `256×16` private IMEMs and a `1 KB` shared PMEM).
 
-Unlike hardcoded protocol peripherals or raw shift-register PIO blocks, **WireForge** executes reprogrammable **WireForge-16 v2** firmware loaded over a 2-FF synchronized Host SPI slave (`ui_in[2:0]`, `uo_out[1:0]`). Each of the two Protocol Engines (`PE0`, `PE1`) integrates:
+Unlike hardcoded protocol peripherals or raw shift-register PIO blocks, **Metal Gear** executes reprogrammable **WireForge-16 v2** firmware loaded over a 2-FF synchronized Host SPI slave (`ui_in[2:0]`, `uo_out[1:0]`). Each of the two Protocol Engines (`PE0`, `PE1`) integrates:
 
 1. **PRET Deadline Engine & Fractional `Q16.8` NCO / Edge-Sync DPLL:** Cycle-exact `PIN_SET @DEADLINE` zero-jitter commits, 24-bit global timer, and `WAIT_EV` timeout branching.
 2. **Orthogonal `PRL-Codec` & Double-Buffered Shifters:** Hardware transition coding (`NRZ`, `NRZI-0`, `NRZI-1`, IEEE 802.3 `Manchester` / `BMC`), programmable bit stuffing (`OFF`, `ONES`, `ZEROS`, `SAME`, length `1..7`), and `1/2/4-bit` lane transfers (`1..16` bits).

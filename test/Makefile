@@ -1,4 +1,4 @@
-# Makefile for WireForge cocotb verification (Icarus, Verilator, and GLS)
+# Makefile for Metal Gear (tt_um_metal4_gear) cocotb verification (Icarus, Verilator, and GLS)
 
 SIM ?= icarus
 FST ?= -fst
@@ -6,7 +6,7 @@ TOPLEVEL_LANG ?= verilog
 TEST_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 SRC_DIR := $(abspath $(TEST_DIR)/../src)
 PROJECT_SOURCES = \
-	tt_um_wireforge.v \
+	tt_um_metal4_gear.v \
 	sram_bb.v \
 	host_spi/host_spi_top_level.v \
 	host_spi/host_spi_reg.v \

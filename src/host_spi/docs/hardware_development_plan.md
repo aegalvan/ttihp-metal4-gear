@@ -15,9 +15,9 @@ flowchart LR
 ```
 
 ## 2. Module Decomposition
-- [host_spi_top_level.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/host_spi/host_spi_top_level.v): Top-level integration of register bank and protocol FSM.
-- [host_spi_reg.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/host_spi/host_spi_reg.v): 2-FF synchronizers (`sck_sync_q`, `csn_sync_q`, `mosi_sync_q`), 48-bit counters, `tx_shift_q`, and system control registers (`pe_run_en_q`, `trace_arm_q`, `host_irq_q`).
-- [host_spi_ctrl.v](file:///c:/Users/viper/Documents/Antigravity/Protocol_Emulator/src/host_spi/host_spi_ctrl.v): SPI Mode-0 command decoder and registered SRAM/arbiter request generator.
+- [host_spi_top_level.v](../host_spi_top_level.v): Top-level integration of register bank and protocol FSM.
+- [host_spi_reg.v](../host_spi_reg.v): 2-FF synchronizers (`sck_sync_q`, `csn_sync_q`, `mosi_sync_q`), 48-bit counters, `tx_shift_q`, and system control registers (`pe_run_en_q`, `trace_arm_q`, `host_irq_q`).
+- [host_spi_ctrl.v](../host_spi_ctrl.v): SPI Mode-0 command decoder and registered SRAM/arbiter request generator.
 
 ## 3. Timing & Clock Crossing
 - External `HOST_SCK` must satisfy `f_SCK <= f_clk / 6` (e.g., `<= 10 MHz` at `60 MHz` system clock) so 2-FF synchronization captures every `SCK` edge cleanly.

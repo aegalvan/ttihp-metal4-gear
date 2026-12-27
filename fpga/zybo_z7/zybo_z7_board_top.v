@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 WireForge Contributors
+ * Copyright (c) 2026 Adolfo Galvan (Team Metal Four)
  * SPDX-License-Identifier: Apache-2.0
  *
  * zybo_z7_board_top.v — Vivado 2022.1 Zynq-7000 board wrapper for Zybo Z7-10
