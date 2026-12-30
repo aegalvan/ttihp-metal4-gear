@@ -1,0 +1,24 @@
+    1 0.000000000     10.42.0.1 → 10.42.0.2    UDP 63 14551 → 14550 Len=21
+    2 0.000000001 0.000000001              →              METAL4-UAV 63 MAVLink v2 Meta msgid=0 CRC=OK 1PPS=FREE [Pass-Through]
+    3 0.000156467 0.000156466    10.42.0.1 → 10.42.0.2    UDP 82 14551 → 14550 Len=40
+    4 0.000156468 0.000000001              →              METAL4-UAV 82 MAVLink v2 Meta msgid=30 CRC=OK 1PPS=FREE [Pass-Through]
+    5 0.249233867 0.249077399    10.42.0.1 → 10.42.0.2    UDP 63 14551 → 14550 Len=21
+    6 0.249233868 0.000000001              →              METAL4-UAV 62 MAVLink v2 Meta msgid=0 CRC=OK 1PPS=FREE [MOD Payload]
+    7 0.249390333 0.000156465    10.42.0.1 → 10.42.0.2    UDP 82 14551 → 14550 Len=40
+    8 0.249390334 0.000000001              →              METAL4-UAV 81 MAVLink v2 Meta msgid=30 CRC=OK 1PPS=FREE [MOD Payload]
+    9 0.252579600 0.003189266    10.42.0.1 → 10.42.0.2    UDP 63 14551 → 14550 Len=21
+   10 0.252579601 0.000000001              →              METAL4-UAV 63 MAVLink v2 Meta msgid=0 CRC=OK 1PPS=FREE [Fault Inject]
+   11 0.252736067 0.000156466    10.42.0.1 → 10.42.0.2    UDP 82 14551 → 14550 Len=40
+   12 0.252736068 0.000000001              →              METAL4-UAV 82 MAVLink v2 Meta msgid=30 CRC=BAD 1PPS=FREE [Fault Inject]
+   13 0.311454167 0.058718099              →              CANFD 72 Ext. ID: 268522794 (0x1001552a), Length: 8
+   14 0.311454168 0.000000001              →              METAL4-UAV 50 DroneCAN Meta ID_LO=0x552A CRC17=OK 1PPS=FREE [Pass-Through]
+   15 0.580811233 0.269357065              →              CANFD 72 Ext. ID: 268522794 (0x1001552a), Length: 8
+   16 0.580811234 0.000000001              →              METAL4-UAV 49 DroneCAN Meta ID_LO=0x552A CRC17=OK 1PPS=FREE [MOD Payload]
+   17 0.860378017 0.279566783              →              CANFD 72 Ext. ID: 268522794 (0x1001552a), Length: 8
+   18 0.860378018 0.000000001              →              METAL4-UAV 50 DroneCAN Meta ID_LO=0x552A CRC17=BAD 1PPS=FREE [Fault Inject]
+   19 1.125120883 0.264742865              →              METAL4-UAV 43 DShot600 Throttle=1848 (90.3%) Telem=1 CRC=OK [MOD Payload]
+   20 1.128394050 0.003273167              →              METAL4-UAV 66 SBUS CH1=1500 CH2=992 CH3=1720 CH4=1000 [MOD Payload]
+   21 1.132146467 0.003752417              →              METAL4-UAV 44 DShot600 Throttle=1048 (51.2%) Telem=1 CRC=OK [Pass-Through]
+   22 1.135419633 0.003273166              →              METAL4-UAV 67 SBUS CH1=1500 CH2=992 CH3=1720 CH4=1000 [Pass-Through]
+   23 1.411393450 0.275973817              →              METAL4-UAV 44 DShot600 Throttle=1048 (51.2%) Telem=1 CRC=ERR [Fault Inject]
+   24 1.414666617 0.003273167              →              METAL4-UAV 67 SBUS CH1=1500 CH2=992 CH3=1720 CH4=1000 FAILSAFE [Fault Inject]

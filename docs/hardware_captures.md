@@ -116,3 +116,12 @@ All vector waveforms below were rendered directly from the exported Saleae Logic
 - **Zybo HIL Verification:** `status=0x0007`, `pe0_mailbox=0x0001`, `pe1_mailbox=0x8001` (framing error flag), `rx_word=0x45`.
 
 ![UART Framing Error Saleae Capture](captures/12_uart_framing_err.svg)
+
+---
+
+## Captures 13–16: Live UAV + Wireshark Suite
+
+For the 5-stage live Zybo Z7-10 + Saleae Logic 2 + Wireshark PCAPNG recording (MAVLink v2 inline MITM & CRC fault injection, DroneCAN `NodeStatus` over CAN-FD BRS, and DShot600 + inverted `8E2` SBUS), see:
+
+- **Live Test Report & Waveforms (`13..16_*.svg` + `metal4_uav_live.pcapng`):** [`captures/uav_live/LIVE_TEST_REPORT.md`](captures/uav_live/LIVE_TEST_REPORT.md)
+- **Setup, Wiring & Hot-Swap Guide:** [`uav_wireshark_demo.md`](uav_wireshark_demo.md)

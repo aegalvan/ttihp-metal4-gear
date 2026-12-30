@@ -1,0 +1,3 @@
+name,type,start_time,duration,"identifier","extended"
+"P[0] DroneCAN FD 500k->2M","identifier_field",0.000003,0.00007,268522794,true
+"P[0] DroneCAN FD 500k->2M","can_error",0.000083,0.00001,,

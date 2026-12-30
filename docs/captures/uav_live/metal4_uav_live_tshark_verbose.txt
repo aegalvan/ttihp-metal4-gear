@@ -1,0 +1,1165 @@
+Frame 1: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits) on interface metal4_eth_mavlink, id 0
+    Section number: 1
+    Interface id: 0 (metal4_eth_mavlink)
+        Interface name: metal4_eth_mavlink
+        Interface description: Metal Gear 10BASE-T / Synthetic UDP:14550 MAVLink v2
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Dec 27, 2026 18:31:44.249495050 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.249495050 UTC
+    Epoch Arrival Time: 1798425104.249495050
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time since reference or first frame: 0.000000000 seconds]
+    Frame Number: 1
+    Frame Length: 63 bytes (504 bits)
+    Capture Length: 63 bytes (504 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:data]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 02:57:46:00:00:01 (02:57:46:00:00:01), Dst: 02:57:46:00:00:02 (02:57:46:00:00:02)
+    Destination: 02:57:46:00:00:02 (02:57:46:00:00:02)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 02:57:46:00:00:01 (02:57:46:00:00:01)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.42.0.1, Dst: 10.42.0.2
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 49
+    Identification: 0x0000 (0)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x2666 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.42.0.1
+    Destination Address: 10.42.0.2
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 14551, Dst Port: 14550
+    Source Port: 14551
+    Destination Port: 14550
+    Length: 29
+    Checksum: 0x0efe [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 1]
+    [Timestamps]
+        [Time since first frame: 0.000000000 seconds]
+        [Time since previous frame: 0.000000000 seconds]
+    UDP payload (21 bytes)
+Data (21 bytes)
+
+0000  fd 09 00 00 00 01 01 00 00 00 00 00 00 00 02 03   ................
+0010  81 04 03 9f e6                                    .....
+    Data: fd0900000001010000000000000002038104039fe6
+    [Length: 21]
+
+Frame 2: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:44.249495051 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.249495051 UTC
+    Epoch Arrival Time: 1798425104.249495051
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 1 nanosecond]
+    Frame Number: 2
+    Frame Length: 63 bytes (504 bits)
+    Capture Length: 63 bytes (504 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: MAVLink v2 (UART) (1)
+    MITM Mode: Pass-Through (0)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: MAVLink v2 (1)
+    Metadata: 0x0000
+    HW Timer (60 MHz cyc): 14147187
+    Timestamp (ns): 1798425104249495050
+    MITM Mode Label: PASS_THROUGH
+    Raw Payload: fd0900000001010000000000000002038104039fe6
+
+Frame 3: Packet, 82 bytes on wire (656 bits), 82 bytes captured (656 bits) on interface metal4_eth_mavlink, id 0
+    Section number: 1
+    Interface id: 0 (metal4_eth_mavlink)
+        Interface name: metal4_eth_mavlink
+        Interface description: Metal Gear 10BASE-T / Synthetic UDP:14550 MAVLink v2
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Dec 27, 2026 18:31:44.249651517 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.249651517 UTC
+    Epoch Arrival Time: 1798425104.249651517
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 156.466 microseconds]
+    [Time delta from previous displayed frame: 156.466 microseconds]
+    [Time since reference or first frame: 156.467 microseconds]
+    Frame Number: 3
+    Frame Length: 82 bytes (656 bits)
+    Capture Length: 82 bytes (656 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:data]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 02:57:46:00:00:01 (02:57:46:00:00:01), Dst: 02:57:46:00:00:02 (02:57:46:00:00:02)
+    Destination: 02:57:46:00:00:02 (02:57:46:00:00:02)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 02:57:46:00:00:01 (02:57:46:00:00:01)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.42.0.1, Dst: 10.42.0.2
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 68
+    Identification: 0x0001 (1)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x2652 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.42.0.1
+    Destination Address: 10.42.0.2
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 14551, Dst Port: 14550
+    Source Port: 14551
+    Destination Port: 14550
+    Length: 48
+    Checksum: 0x3ff0 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 2]
+    [Timestamps]
+        [Time since first frame: 156.467 microseconds]
+        [Time since previous frame: 156.467 microseconds]
+    UDP payload (40 bytes)
+Data (40 bytes)
+
+0000  fd 1c 00 00 01 01 01 1e 00 00 e8 03 00 00 cd cc   ................
+0010  cc 3d cd cc 4c bd c3 f5 c8 3f 00 00 00 00 00 00   .=..L....?......
+0020  00 00 0a d7 23 3c e3 7c                           ....#<.|
+    Data: fd1c00000101011e0000e8030000cdcccc3dcdcc4cbdc3f5c83f00000000000000000ad7233ce37c
+    [Length: 40]
+
+Frame 4: Packet, 82 bytes on wire (656 bits), 82 bytes captured (656 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:44.249651518 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.249651518 UTC
+    Epoch Arrival Time: 1798425104.249651518
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 156.468 microseconds]
+    Frame Number: 4
+    Frame Length: 82 bytes (656 bits)
+    Capture Length: 82 bytes (656 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: MAVLink v2 (UART) (1)
+    MITM Mode: Pass-Through (0)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: MAVLink v2 (1)
+    Metadata: 0x001e
+    HW Timer (60 MHz cyc): 14156575
+    Timestamp (ns): 1798425104249651517
+    MITM Mode Label: PASS_THROUGH
+    Raw Payload: fd1c00000101011e0000e8030000cdcccc3dcdcc4cbdc3f5c83f00000000000000000ad7233ce37c
+
+Frame 5: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits) on interface metal4_eth_mavlink, id 0
+    Section number: 1
+    Interface id: 0 (metal4_eth_mavlink)
+        Interface name: metal4_eth_mavlink
+        Interface description: Metal Gear 10BASE-T / Synthetic UDP:14550 MAVLink v2
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Dec 27, 2026 18:31:44.498728917 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.498728917 UTC
+    Epoch Arrival Time: 1798425104.498728917
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 249.077399 milliseconds]
+    [Time delta from previous displayed frame: 249.077399 milliseconds]
+    [Time since reference or first frame: 249.233867 milliseconds]
+    Frame Number: 5
+    Frame Length: 63 bytes (504 bits)
+    Capture Length: 63 bytes (504 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:data]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 02:57:46:00:00:01 (02:57:46:00:00:01), Dst: 02:57:46:00:00:02 (02:57:46:00:00:02)
+    Destination: 02:57:46:00:00:02 (02:57:46:00:00:02)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 02:57:46:00:00:01 (02:57:46:00:00:01)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.42.0.1, Dst: 10.42.0.2
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 49
+    Identification: 0x0002 (2)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x2664 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.42.0.1
+    Destination Address: 10.42.0.2
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 14551, Dst Port: 14550
+    Source Port: 14551
+    Destination Port: 14550
+    Length: 29
+    Checksum: 0x0efe [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 3]
+    [Timestamps]
+        [Time since first frame: 249.233867 milliseconds]
+        [Time since previous frame: 249.077400 milliseconds]
+    UDP payload (21 bytes)
+Data (21 bytes)
+
+0000  fd 09 00 00 00 01 01 00 00 00 00 00 00 00 02 03   ................
+0010  81 04 03 9f e6                                    .....
+    Data: fd0900000001010000000000000002038104039fe6
+    [Length: 21]
+
+Frame 6: Packet, 62 bytes on wire (496 bits), 62 bytes captured (496 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:44.498728918 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.498728918 UTC
+    Epoch Arrival Time: 1798425104.498728918
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 249.233868 milliseconds]
+    Frame Number: 6
+    Frame Length: 62 bytes (496 bits)
+    Capture Length: 62 bytes (496 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: MAVLink v2 (UART) (1)
+    MITM Mode: MOD Payload (1)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: MAVLink v2 (1)
+    Metadata: 0x0000
+    HW Timer (60 MHz cyc): 12324003
+    Timestamp (ns): 1798425104498728917
+    MITM Mode Label: MOD_PAYLOAD
+    Raw Payload: fd0900000001010000000000000002038104039fe6
+
+Frame 7: Packet, 82 bytes on wire (656 bits), 82 bytes captured (656 bits) on interface metal4_eth_mavlink, id 0
+    Section number: 1
+    Interface id: 0 (metal4_eth_mavlink)
+        Interface name: metal4_eth_mavlink
+        Interface description: Metal Gear 10BASE-T / Synthetic UDP:14550 MAVLink v2
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Dec 27, 2026 18:31:44.498885383 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.498885383 UTC
+    Epoch Arrival Time: 1798425104.498885383
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 156.465 microseconds]
+    [Time delta from previous displayed frame: 156.465 microseconds]
+    [Time since reference or first frame: 249.390333 milliseconds]
+    Frame Number: 7
+    Frame Length: 82 bytes (656 bits)
+    Capture Length: 82 bytes (656 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:data]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 02:57:46:00:00:01 (02:57:46:00:00:01), Dst: 02:57:46:00:00:02 (02:57:46:00:00:02)
+    Destination: 02:57:46:00:00:02 (02:57:46:00:00:02)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 02:57:46:00:00:01 (02:57:46:00:00:01)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.42.0.1, Dst: 10.42.0.2
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 68
+    Identification: 0x0003 (3)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x2650 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.42.0.1
+    Destination Address: 10.42.0.2
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 14551, Dst Port: 14550
+    Source Port: 14551
+    Destination Port: 14550
+    Length: 48
+    Checksum: 0x6c33 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 4]
+    [Timestamps]
+        [Time since first frame: 249.390333 milliseconds]
+        [Time since previous frame: 156.466 microseconds]
+    UDP payload (40 bytes)
+Data (40 bytes)
+
+0000  fd 1c 00 00 01 01 01 1e 00 00 e8 03 00 00 f9 0f   ................
+0010  49 3f a6 0a 06 bf c3 f5 c8 3f 00 00 00 00 00 00   I?.......?......
+0020  00 00 0a d7 23 3c 7c b5                           ....#<|.
+    Data: fd1c00000101011e0000e8030000f90f493fa60a06bfc3f5c83f00000000000000000ad7233c7cb5
+    [Length: 40]
+
+Frame 8: Packet, 81 bytes on wire (648 bits), 81 bytes captured (648 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:44.498885384 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.498885384 UTC
+    Epoch Arrival Time: 1798425104.498885384
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 249.390334 milliseconds]
+    Frame Number: 8
+    Frame Length: 81 bytes (648 bits)
+    Capture Length: 81 bytes (648 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: MAVLink v2 (UART) (1)
+    MITM Mode: MOD Payload (1)
+    Flags: 0x50
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...1 .... = Payload Modified: True
+    Wire Protocol: MAVLink v2 (1)
+    Metadata: 0x001e
+    HW Timer (60 MHz cyc): 12333391
+    Timestamp (ns): 1798425104498885383
+    MITM Mode Label: MOD_PAYLOAD
+    Raw Payload: fd1c00000101011e0000e8030000f90f493fa60a06bfc3f5c83f00000000000000000ad7233c7cb5
+
+Frame 9: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits) on interface metal4_eth_mavlink, id 0
+    Section number: 1
+    Interface id: 0 (metal4_eth_mavlink)
+        Interface name: metal4_eth_mavlink
+        Interface description: Metal Gear 10BASE-T / Synthetic UDP:14550 MAVLink v2
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Dec 27, 2026 18:31:44.502074650 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.502074650 UTC
+    Epoch Arrival Time: 1798425104.502074650
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 3.189266 milliseconds]
+    [Time delta from previous displayed frame: 3.189266 milliseconds]
+    [Time since reference or first frame: 252.579600 milliseconds]
+    Frame Number: 9
+    Frame Length: 63 bytes (504 bits)
+    Capture Length: 63 bytes (504 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:data]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 02:57:46:00:00:01 (02:57:46:00:00:01), Dst: 02:57:46:00:00:02 (02:57:46:00:00:02)
+    Destination: 02:57:46:00:00:02 (02:57:46:00:00:02)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 02:57:46:00:00:01 (02:57:46:00:00:01)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.42.0.1, Dst: 10.42.0.2
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 49
+    Identification: 0x0004 (4)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x2662 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.42.0.1
+    Destination Address: 10.42.0.2
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 14551, Dst Port: 14550
+    Source Port: 14551
+    Destination Port: 14550
+    Length: 29
+    Checksum: 0x0efe [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 5]
+    [Timestamps]
+        [Time since first frame: 252.579600 milliseconds]
+        [Time since previous frame: 3.189267 milliseconds]
+    UDP payload (21 bytes)
+Data (21 bytes)
+
+0000  fd 09 00 00 00 01 01 00 00 00 00 00 00 00 02 03   ................
+0010  81 04 03 9f e6                                    .....
+    Data: fd0900000001010000000000000002038104039fe6
+    [Length: 21]
+
+Frame 10: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:44.502074651 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.502074651 UTC
+    Epoch Arrival Time: 1798425104.502074651
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 252.579601 milliseconds]
+    Frame Number: 10
+    Frame Length: 63 bytes (504 bits)
+    Capture Length: 63 bytes (504 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: MAVLink v2 (UART) (1)
+    MITM Mode: Fault Inject (2)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: MAVLink v2 (1)
+    Metadata: 0x0000
+    HW Timer (60 MHz cyc): 12524747
+    Timestamp (ns): 1798425104502074650
+    MITM Mode Label: FAULT_INJECT
+    Raw Payload: fd0900000001010000000000000002038104039fe6
+
+Frame 11: Packet, 82 bytes on wire (656 bits), 82 bytes captured (656 bits) on interface metal4_eth_mavlink, id 0
+    Section number: 1
+    Interface id: 0 (metal4_eth_mavlink)
+        Interface name: metal4_eth_mavlink
+        Interface description: Metal Gear 10BASE-T / Synthetic UDP:14550 MAVLink v2
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Dec 27, 2026 18:31:44.502231117 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.502231117 UTC
+    Epoch Arrival Time: 1798425104.502231117
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 156.466 microseconds]
+    [Time delta from previous displayed frame: 156.466 microseconds]
+    [Time since reference or first frame: 252.736067 milliseconds]
+    Frame Number: 11
+    Frame Length: 82 bytes (656 bits)
+    Capture Length: 82 bytes (656 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:data]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 02:57:46:00:00:01 (02:57:46:00:00:01), Dst: 02:57:46:00:00:02 (02:57:46:00:00:02)
+    Destination: 02:57:46:00:00:02 (02:57:46:00:00:02)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 02:57:46:00:00:01 (02:57:46:00:00:01)
+        .... ..1. .... .... .... .... = LG bit: Locally administered address (this is NOT the factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.42.0.1, Dst: 10.42.0.2
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 68
+    Identification: 0x0005 (5)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x264e [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.42.0.1
+    Destination Address: 10.42.0.2
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 14551, Dst Port: 14550
+    Source Port: 14551
+    Destination Port: 14550
+    Length: 48
+    Checksum: 0x06f1 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 6]
+    [Timestamps]
+        [Time since first frame: 252.736067 milliseconds]
+        [Time since previous frame: 156.467 microseconds]
+    UDP payload (40 bytes)
+Data (40 bytes)
+
+0000  fd 1c 00 00 01 01 01 1e 00 00 e8 03 00 00 cd cc   ................
+0010  cc 3d cd cc 4c bd c3 f5 c8 3f 00 00 00 00 00 00   .=..L....?......
+0020  00 00 0a d7 23 3c 1c 7c                           ....#<.|
+    Data: fd1c00000101011e0000e8030000cdcccc3dcdcc4cbdc3f5c83f00000000000000000ad7233c1c7c
+    [Length: 40]
+
+Frame 12: Packet, 82 bytes on wire (656 bits), 82 bytes captured (656 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:44.502231118 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.502231118 UTC
+    Epoch Arrival Time: 1798425104.502231118
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 252.736068 milliseconds]
+    Frame Number: 12
+    Frame Length: 82 bytes (656 bits)
+    Capture Length: 82 bytes (656 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: MAVLink v2 (UART) (1)
+    MITM Mode: Fault Inject (2)
+    Flags: 0x20
+        0... .... = 1PPS Lock: False
+        .0.. .... = HW CRC Valid: False
+        ..1. .... = Fault Injected: True
+        ...0 .... = Payload Modified: False
+    Wire Protocol: MAVLink v2 (1)
+    Metadata: 0x001e
+    HW Timer (60 MHz cyc): 12534135
+    Timestamp (ns): 1798425104502231117
+    MITM Mode Label: FAULT_INJECT
+    Raw Payload: fd1c00000101011e0000e8030000cdcccc3dcdcc4cbdc3f5c83f00000000000000000ad7233c1c7c
+
+Frame 13: Packet, 72 bytes on wire (576 bits), 72 bytes captured (576 bits) on interface metal4_canfd, id 1
+    Section number: 1
+    Interface id: 1 (metal4_canfd)
+        Interface name: metal4_canfd
+        Interface description: Metal Gear CAN-FD / DroneCAN (SocketCAN)
+    Encapsulation type: SocketCAN (125)
+    Arrival Time: Dec 27, 2026 18:31:44.560949217 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.560949217 UTC
+    Epoch Arrival Time: 1798425104.560949217
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 58.718099 milliseconds]
+    [Time delta from previous displayed frame: 58.718099 milliseconds]
+    [Time since reference or first frame: 311.454167 milliseconds]
+    Frame Number: 13
+    Frame Length: 72 bytes (576 bits)
+    Capture Length: 72 bytes (576 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: can:data]
+    Character encoding: ASCII (0)
+Controller Area Network FD, Ext. ID: 268522794 (0x1001552a), Length: 8
+    ...1 0000 0000 0001 0101 0101 0010 1010 = ID: 268522794 (0x1001552a)
+    1... .... .... .... .... .... .... .... = Extended Flag: True
+    Frame-Length: 8
+    .... ...1 = Bit Rate Setting: True
+    .... ..0. = Error State Indicator: False
+    .... .1.. = FD Frame: True
+    Reserved: 0000
+    Padding: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+Data (8 bytes)
+
+0000  78 00 00 00 00 57 46 c1                           x....WF.
+    Data: 78000000005746c1
+    [Length: 8]
+
+Frame 14: Packet, 50 bytes on wire (400 bits), 50 bytes captured (400 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:44.560949218 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.560949218 UTC
+    Epoch Arrival Time: 1798425104.560949218
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 311.454168 milliseconds]
+    Frame Number: 14
+    Frame Length: 50 bytes (400 bits)
+    Capture Length: 50 bytes (400 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DroneCAN (CAN-FD) (2)
+    MITM Mode: Pass-Through (0)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: DroneCAN FD (2)
+    Metadata: 0x552a
+    HW Timer (60 MHz cyc): 16057221
+    Timestamp (ns): 1798425104560949217
+    MITM Mode Label: PASS_THROUGH
+    Raw Payload: 78000000005746c1
+
+Frame 15: Packet, 72 bytes on wire (576 bits), 72 bytes captured (576 bits) on interface metal4_canfd, id 1
+    Section number: 1
+    Interface id: 1 (metal4_canfd)
+        Interface name: metal4_canfd
+        Interface description: Metal Gear CAN-FD / DroneCAN (SocketCAN)
+    Encapsulation type: SocketCAN (125)
+    Arrival Time: Dec 27, 2026 18:31:44.830306283 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.830306283 UTC
+    Epoch Arrival Time: 1798425104.830306283
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 269.357065 milliseconds]
+    [Time delta from previous displayed frame: 269.357065 milliseconds]
+    [Time since reference or first frame: 580.811233 milliseconds]
+    Frame Number: 15
+    Frame Length: 72 bytes (576 bits)
+    Capture Length: 72 bytes (576 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: can:data]
+    Character encoding: ASCII (0)
+Controller Area Network FD, Ext. ID: 268522794 (0x1001552a), Length: 8
+    ...1 0000 0000 0001 0101 0101 0010 1010 = ID: 268522794 (0x1001552a)
+    1... .... .... .... .... .... .... .... = Extended Flag: True
+    Frame-Length: 8
+    .... ...1 = Bit Rate Setting: True
+    .... ..0. = Error State Indicator: False
+    .... .1.. = FD Frame: True
+    Reserved: 0000
+    Padding: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+Data (8 bytes)
+
+0000  78 00 00 00 d0 57 46 c1                           x....WF.
+    Data: 78000000d05746c1
+    [Length: 8]
+
+Frame 16: Packet, 49 bytes on wire (392 bits), 49 bytes captured (392 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:44.830306284 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:44.830306284 UTC
+    Epoch Arrival Time: 1798425104.830306284
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 580.811234 milliseconds]
+    Frame Number: 16
+    Frame Length: 49 bytes (392 bits)
+    Capture Length: 49 bytes (392 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DroneCAN (CAN-FD) (2)
+    MITM Mode: MOD Payload (1)
+    Flags: 0x50
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...1 .... = Payload Modified: True
+    Wire Protocol: DroneCAN FD (2)
+    Metadata: 0x552a
+    HW Timer (60 MHz cyc): 15441429
+    Timestamp (ns): 1798425104830306283
+    MITM Mode Label: MOD_PAYLOAD
+    Raw Payload: 78000000d05746c1
+
+Frame 17: Packet, 72 bytes on wire (576 bits), 72 bytes captured (576 bits) on interface metal4_canfd, id 1
+    Section number: 1
+    Interface id: 1 (metal4_canfd)
+        Interface name: metal4_canfd
+        Interface description: Metal Gear CAN-FD / DroneCAN (SocketCAN)
+    Encapsulation type: SocketCAN (125)
+    Arrival Time: Dec 27, 2026 18:31:45.109873067 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:45.109873067 UTC
+    Epoch Arrival Time: 1798425105.109873067
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 279.566783 milliseconds]
+    [Time delta from previous displayed frame: 279.566783 milliseconds]
+    [Time since reference or first frame: 860.378017 milliseconds]
+    Frame Number: 17
+    Frame Length: 72 bytes (576 bits)
+    Capture Length: 72 bytes (576 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: can:data]
+    Character encoding: ASCII (0)
+Controller Area Network FD, Ext. ID: 268522794 (0x1001552a), Length: 8
+    ...1 0000 0000 0001 0101 0101 0010 1010 = ID: 268522794 (0x1001552a)
+    1... .... .... .... .... .... .... .... = Extended Flag: True
+    Frame-Length: 8
+    .... ...1 = Bit Rate Setting: True
+    .... ..0. = Error State Indicator: False
+    .... .1.. = FD Frame: True
+    Reserved: 0000
+    Padding: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+Data (8 bytes)
+
+0000  78 00 00 00 00 57 46 c1                           x....WF.
+    Data: 78000000005746c1
+    [Length: 8]
+
+Frame 18: Packet, 50 bytes on wire (400 bits), 50 bytes captured (400 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:45.109873068 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:45.109873068 UTC
+    Epoch Arrival Time: 1798425105.109873068
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1 nanosecond]
+    [Time delta from previous displayed frame: 1 nanosecond]
+    [Time since reference or first frame: 860.378018 milliseconds]
+    Frame Number: 18
+    Frame Length: 50 bytes (400 bits)
+    Capture Length: 50 bytes (400 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DroneCAN (CAN-FD) (2)
+    MITM Mode: Fault Inject (2)
+    Flags: 0x20
+        0... .... = 1PPS Lock: False
+        .0.. .... = HW CRC Valid: False
+        ..1. .... = Fault Injected: True
+        ...0 .... = Payload Modified: False
+    Wire Protocol: DroneCAN FD (2)
+    Metadata: 0x552a
+    HW Timer (60 MHz cyc): 15438220
+    Timestamp (ns): 1798425105109873067
+    MITM Mode Label: FAULT_INJECT
+    Raw Payload: 78000000005746c1
+
+Frame 19: Packet, 43 bytes on wire (344 bits), 43 bytes captured (344 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:45.374615933 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:45.374615933 UTC
+    Epoch Arrival Time: 1798425105.374615933
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 264.742865 milliseconds]
+    [Time delta from previous displayed frame: 264.742865 milliseconds]
+    [Time since reference or first frame: 1.125120883 seconds]
+    Frame Number: 19
+    Frame Length: 43 bytes (344 bits)
+    Capture Length: 43 bytes (344 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DShot600 + SBUS (3)
+    MITM Mode: MOD Payload (1)
+    Flags: 0x50
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...1 .... = Payload Modified: True
+    Wire Protocol: DShot600 (3)
+    Metadata: 0xe718
+    HW Timer (60 MHz cyc): 14545576
+    Timestamp (ns): 1798425105374615933
+    MITM Mode Label: MOD_PAYLOAD
+    Raw Payload: e718
+    DShot600 Frame
+        DShot600 Frame: 0xe718
+        Throttle (11-bit): 1848 (90.3%)
+        Telemetry Request: 1
+        CRC-4: 0x08
+        DShot CRC-4 Valid: True
+
+Frame 20: Packet, 66 bytes on wire (528 bits), 66 bytes captured (528 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:45.377889100 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:45.377889100 UTC
+    Epoch Arrival Time: 1798425105.377889100
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 3.273167 milliseconds]
+    [Time delta from previous displayed frame: 3.273167 milliseconds]
+    [Time since reference or first frame: 1.128394050 seconds]
+    Frame Number: 20
+    Frame Length: 66 bytes (528 bits)
+    Capture Length: 66 bytes (528 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DShot600 + SBUS (3)
+    MITM Mode: MOD Payload (1)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: SBUS (8E2 Inverted) (4)
+    Metadata: 0x0000
+    HW Timer (60 MHz cyc): 14741966
+    Timestamp (ns): 1798425105377889100
+    MITM Mode Label: MOD_PAYLOAD
+    Raw Payload: 0fdc051faed1073ef0810f7ce0031ff8c0073ef0810f7c0000
+    SBUS Frame (100kbaud 8E2 Inverted)
+        SBUS Header: 0x0f
+        RC Channels (16 x 11-bit)
+            Channel 1 (11-bit): 1500
+            Channel 2 (11-bit): 992
+            Channel 3 (11-bit): 1720
+            Channel 4 (11-bit): 1000
+            Channel 5 (11-bit): 992
+            Channel 6 (11-bit): 992
+            Channel 7 (11-bit): 992
+            Channel 8 (11-bit): 992
+            Channel 9 (11-bit): 992
+            Channel 10 (11-bit): 992
+            Channel 11 (11-bit): 992
+            Channel 12 (11-bit): 992
+            Channel 13 (11-bit): 992
+            Channel 14 (11-bit): 992
+            Channel 15 (11-bit): 992
+            Channel 16 (11-bit): 992
+        SBUS Flags: 0x00
+            .... ...0 = Channel 17: False
+            .... ..0. = Channel 18: False
+            .... .0.. = Frame Lost: False
+            .... 0... = Failsafe: False
+        SBUS Footer: 0x00
+        8E2 Parity Errors: 0
+
+Frame 21: Packet, 44 bytes on wire (352 bits), 44 bytes captured (352 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:45.381641517 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:45.381641517 UTC
+    Epoch Arrival Time: 1798425105.381641517
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 3.752417 milliseconds]
+    [Time delta from previous displayed frame: 3.752417 milliseconds]
+    [Time since reference or first frame: 1.132146467 seconds]
+    Frame Number: 21
+    Frame Length: 44 bytes (352 bits)
+    Capture Length: 44 bytes (352 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DShot600 + SBUS (3)
+    MITM Mode: Pass-Through (0)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: DShot600 (3)
+    Metadata: 0x831a
+    HW Timer (60 MHz cyc): 14967111
+    Timestamp (ns): 1798425105381641517
+    MITM Mode Label: PASS_THROUGH
+    Raw Payload: 831a
+    DShot600 Frame
+        DShot600 Frame: 0x831a
+        Throttle (11-bit): 1048 (51.2%)
+        Telemetry Request: 1
+        CRC-4: 0x0a
+        DShot CRC-4 Valid: True
+
+Frame 22: Packet, 67 bytes on wire (536 bits), 67 bytes captured (536 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:45.384914683 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:45.384914683 UTC
+    Epoch Arrival Time: 1798425105.384914683
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 3.273166 milliseconds]
+    [Time delta from previous displayed frame: 3.273166 milliseconds]
+    [Time since reference or first frame: 1.135419633 seconds]
+    Frame Number: 22
+    Frame Length: 67 bytes (536 bits)
+    Capture Length: 67 bytes (536 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DShot600 + SBUS (3)
+    MITM Mode: Pass-Through (0)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: SBUS (8E2 Inverted) (4)
+    Metadata: 0x0000
+    HW Timer (60 MHz cyc): 15163501
+    Timestamp (ns): 1798425105384914683
+    MITM Mode Label: PASS_THROUGH
+    Raw Payload: 0fdc051faed1073ef0810f7ce0031ff8c0073ef0810f7c0000
+    SBUS Frame (100kbaud 8E2 Inverted)
+        SBUS Header: 0x0f
+        RC Channels (16 x 11-bit)
+            Channel 1 (11-bit): 1500
+            Channel 2 (11-bit): 992
+            Channel 3 (11-bit): 1720
+            Channel 4 (11-bit): 1000
+            Channel 5 (11-bit): 992
+            Channel 6 (11-bit): 992
+            Channel 7 (11-bit): 992
+            Channel 8 (11-bit): 992
+            Channel 9 (11-bit): 992
+            Channel 10 (11-bit): 992
+            Channel 11 (11-bit): 992
+            Channel 12 (11-bit): 992
+            Channel 13 (11-bit): 992
+            Channel 14 (11-bit): 992
+            Channel 15 (11-bit): 992
+            Channel 16 (11-bit): 992
+        SBUS Flags: 0x00
+            .... ...0 = Channel 17: False
+            .... ..0. = Channel 18: False
+            .... .0.. = Frame Lost: False
+            .... 0... = Failsafe: False
+        SBUS Footer: 0x00
+        8E2 Parity Errors: 0
+
+Frame 23: Packet, 44 bytes on wire (352 bits), 44 bytes captured (352 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:45.660888500 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:45.660888500 UTC
+    Epoch Arrival Time: 1798425105.660888500
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 275.973817 milliseconds]
+    [Time delta from previous displayed frame: 275.973817 milliseconds]
+    [Time since reference or first frame: 1.411393450 seconds]
+    Frame Number: 23
+    Frame Length: 44 bytes (352 bits)
+    Capture Length: 44 bytes (352 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DShot600 + SBUS (3)
+    MITM Mode: Fault Inject (2)
+    Flags: 0x20
+        0... .... = 1PPS Lock: False
+        .0.. .... = HW CRC Valid: False
+        ..1. .... = Fault Injected: True
+        ...0 .... = Payload Modified: False
+    Wire Protocol: DShot600 (3)
+    Metadata: 0x831b
+    HW Timer (60 MHz cyc): 14944714
+    Timestamp (ns): 1798425105660888500
+    MITM Mode Label: FAULT_INJECT
+    Raw Payload: 831b
+    DShot600 Frame
+        DShot600 Frame: 0x831b
+        Throttle (11-bit): 1048 (51.2%)
+        Telemetry Request: 1
+        CRC-4: 0x0b
+        DShot CRC-4 Valid: False
+
+Frame 24: Packet, 67 bytes on wire (536 bits), 67 bytes captured (536 bits) on interface metal4_uav_meta, id 2
+    Section number: 1
+    Interface id: 2 (metal4_uav_meta)
+        Interface name: metal4_uav_meta
+        Interface description: Metal Gear USER0 Telemetry + DShot600/SBUS
+    Encapsulation type: USER 0 (45)
+    Arrival Time: Dec 27, 2026 18:31:45.664161667 Pacific Standard Time
+    UTC Arrival Time: Dec 28, 2026 02:31:45.664161667 UTC
+    Epoch Arrival Time: 1798425105.664161667
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 3.273167 milliseconds]
+    [Time delta from previous displayed frame: 3.273167 milliseconds]
+    [Time since reference or first frame: 1.414666617 seconds]
+    Frame Number: 24
+    Frame Length: 67 bytes (536 bits)
+    Capture Length: 67 bytes (536 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: metal4_uav]
+    Character encoding: ASCII (0)
+Metal Gear UAV Metadata
+    Magic: MG4U
+    Version: 1
+    Active Firmware: DShot600 + SBUS (3)
+    MITM Mode: Fault Inject (2)
+    Flags: 0x40
+        0... .... = 1PPS Lock: False
+        .1.. .... = HW CRC Valid: True
+        ..0. .... = Fault Injected: False
+        ...0 .... = Payload Modified: False
+    Wire Protocol: SBUS (8E2 Inverted) (4)
+    Metadata: 0x0000
+    HW Timer (60 MHz cyc): 15141104
+    Timestamp (ns): 1798425105664161667
+    MITM Mode Label: FAULT_INJECT
+    Raw Payload: 0fdc051faed1073ef0810f7ce0031ff8c0073ef0810f7c0c00
+    SBUS Frame (100kbaud 8E2 Inverted)
+        SBUS Header: 0x0f
+        RC Channels (16 x 11-bit)
+            Channel 1 (11-bit): 1500
+            Channel 2 (11-bit): 992
+            Channel 3 (11-bit): 1720
+            Channel 4 (11-bit): 1000
+            Channel 5 (11-bit): 992
+            Channel 6 (11-bit): 992
+            Channel 7 (11-bit): 992
+            Channel 8 (11-bit): 992
+            Channel 9 (11-bit): 992
+            Channel 10 (11-bit): 992
+            Channel 11 (11-bit): 992
+            Channel 12 (11-bit): 992
+            Channel 13 (11-bit): 992
+            Channel 14 (11-bit): 992
+            Channel 15 (11-bit): 992
+            Channel 16 (11-bit): 992
+        SBUS Flags: 0x0c
+            .... ...0 = Channel 17: False
+            .... ..0. = Channel 18: False
+            .... .1.. = Frame Lost: True
+            .... 1... = Failsafe: True
+        SBUS Footer: 0x00
+        8E2 Parity Errors: 0
+

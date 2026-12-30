@@ -1,0 +1,89 @@
+{
+  "timestamp_utc": "2026-12-28T02:31:44.628293+00:00",
+  "zybo_port": "COM9",
+  "saleae_device": "Saleae Logic (A56E547E0D8A2A62)",
+  "sample_rate_hz": 24000000,
+  "pcapng": "docs/captures/uav_live/metal4_uav_live.pcapng",
+  "stages": [
+    {
+      "stage": "01_mavlink_pass",
+      "status": "PASS",
+      "edges": {
+        "Ch0": 217,
+        "Ch1": 217
+      },
+      "detail": "HB(21B CRC OK) + ATT(40B roll=0.1000, pitch=-0.0500, CRC OK) == PMEM",
+      "sal": "docs/captures/uav_live/01_mavlink_pass/capture.sal",
+      "csv": "docs/captures/uav_live/01_mavlink_pass/digital.csv",
+      "decoded_csv": null,
+      "warnings": [
+        "add_analyzer MAV_ORIG_JC0 skipped: Saleae MCP add_analyzer error: {'jsonrpc': '2.0', 'id': 5, 'error': {'code': -32602, 'message': \".settings['Input Channel']: should be object; .settings['Bit Rate (Bits/s)']: should be object; .settings['Stop Bits']: should be object\"}}",
+        "add_analyzer MAV_MITM_JC1 skipped: Saleae MCP add_analyzer error: {'jsonrpc': '2.0', 'id': 6, 'error': {'code': -32602, 'message': \".settings['Input Channel']: should be object; .settings['Bit Rate (Bits/s)']: should be object; .settings['Stop Bits']: should be object\"}}"
+      ]
+    },
+    {
+      "stage": "02_mavlink_mod",
+      "status": "PASS",
+      "edges": {
+        "Ch0": 217,
+        "Ch1": 219
+      },
+      "detail": "Ch0 ATT roll=0.1000/pitch=-0.0500 -> Ch1 MITM roll=0.7854/pitch=-0.5236 (recomputed CRC OK) == PMEM",
+      "sal": "docs/captures/uav_live/02_mavlink_mod/capture.sal",
+      "csv": "docs/captures/uav_live/02_mavlink_mod/digital.csv",
+      "decoded_csv": null,
+      "svg": "docs/captures/13_uav_mavlink_mitm.svg",
+      "warnings": [
+        "add_analyzer MAV_ORIG_JC0 skipped: Saleae MCP add_analyzer error: {'jsonrpc': '2.0', 'id': 12, 'error': {'code': -32602, 'message': \".settings['Input Channel']: should be object; .settings['Bit Rate (Bits/s)']: should be object; .settings['Stop Bits']: should be object\"}}",
+        "add_analyzer MAV_MITM_JC1 skipped: Saleae MCP add_analyzer error: {'jsonrpc': '2.0', 'id': 13, 'error': {'code': -32602, 'message': \".settings['Input Channel']: should be object; .settings['Bit Rate (Bits/s)']: should be object; .settings['Stop Bits']: should be object\"}}"
+      ]
+    },
+    {
+      "stage": "03_mavlink_fault",
+      "status": "PASS",
+      "edges": {
+        "Ch0": 217,
+        "Ch1": 217
+      },
+      "detail": "Ch0 CRC=0x7CE3 (OK) vs Ch1 CRC=0x7C1C/exp=0x7CE3 (XOR=0x00FF) == PMEM",
+      "sal": "docs/captures/uav_live/03_mavlink_fault/capture.sal",
+      "csv": "docs/captures/uav_live/03_mavlink_fault/digital.csv",
+      "svg": "docs/captures/14_uav_mavlink_fault.svg",
+      "warnings": []
+    },
+    {
+      "stage": "04_dronecan_fd_brs",
+      "status": "PASS",
+      "edges": {
+        "Ch0": 69
+      },
+      "detail": "ID=0x1001552A pay=78000000005746c1 CRC17=0x15181 (500k->2M BRS) == PMEM (+ MOD/FAULT streamed to Wireshark)",
+      "sal": "docs/captures/uav_live/04_dronecan_fd_brs/capture.sal",
+      "csv": "docs/captures/uav_live/04_dronecan_fd_brs/digital.csv",
+      "svg": "docs/captures/15_uav_dronecan_fd_brs.svg",
+      "warnings": []
+    },
+    {
+      "stage": "05_dshot600_sbus",
+      "status": "PASS",
+      "edges": {
+        "Ch0": 34,
+        "Ch2": 106
+      },
+      "detail": "DShot600 0xE718 thr=1848 CRC4=0x8 (T1H=1.250us, T0H=0.583us, Tbit=1.667us) | SBUS 25B par_err=0 ch1..4=[1500, 992, 1720, 1000] == PMEM (+ PASS/FAULT streamed to Wireshark)",
+      "sal": "docs/captures/uav_live/05_dshot600_sbus/capture.sal",
+      "csv": "docs/captures/uav_live/05_dshot600_sbus/digital.csv",
+      "decoded_csv": null,
+      "svg": "docs/captures/16_uav_dshot600_sbus.svg",
+      "warnings": [
+        "add_analyzer SBUS_8E2_INV_JC2 skipped: Saleae MCP add_analyzer error: {'jsonrpc': '2.0', 'id': 29, 'error': {'code': -32602, 'message': \".settings['Input Channel']: should be object; .settings['Bit Rate (Bits/s)']: should be object; .settings['Stop Bits']: should be object; .settings['Parity Bit']: should be object; .settings['Signal inversion']: should be object\"}}"
+      ]
+    }
+  ],
+  "wireshark_packets": 24,
+  "zybo_ping": "PONG WF-ZYBO",
+  "chip_id": "0x5746",
+  "total_zybo_records": 15,
+  "tshark_summary": "docs/captures/uav_live/metal4_uav_live_tshark_summary.txt",
+  "tshark_verbose": "docs/captures/uav_live/metal4_uav_live_tshark_verbose.txt"
+}

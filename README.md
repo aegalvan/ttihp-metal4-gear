@@ -12,7 +12,7 @@
 git clone https://github.com/aegalvan/ttihp-metal4-gear.git
 ```
 
-**Zero Hardcoded Protocols:** All 10 verified protocols — from legacy UART/SPI/QSPI/I2C up through **12 Mbps USB 1.1 Full-Speed**, **CAN-FD with BRS**, **Triggered RLE Sniffer / MITM Fault Injector**, and post-freeze **MIPI I3C Basic (SDR)** & **IEEE 802.3i 10BASE-T Ethernet** — execute purely as reprogrammable `WireForge-16 v2` firmware on top of frozen ASIC silicon.
+**Zero Hardcoded Protocols:** All **14 verified protocols** — from legacy UART/SPI/QSPI/I2C up through **12 Mbps USB 1.1 Full-Speed**, **CAN-FD with BRS**, **Triggered RLE Sniffer / MITM Fault Injector**, post-freeze **MIPI I3C Basic (SDR)** & **IEEE 802.3i 10BASE-T Ethernet**, and the live [**UAV + Wireshark suite**](docs/uav_wireshark_demo.md) (**MAVLink v2 inline MITM**, **DroneCAN CAN-FD BRS**, **DShot600**, and **Inverted 100 kbaud `8E2` SBUS**) — execute purely as reprogrammable `WireForge-16 v2` firmware on top of frozen ASIC silicon.
 
 ---
 
@@ -82,6 +82,32 @@ All **12 hardware HIL demos** (covering all **10 protocol suites** plus 2 fault-
 
 ---
 
+## Live UAV + Wireshark Demo (Zero RTL Edits)
+
+Full guide: [`docs/uav_wireshark_demo.md`](docs/uav_wireshark_demo.md) · Live hardware proof: [`docs/captures/uav_live/LIVE_TEST_REPORT.md`](docs/captures/uav_live/LIVE_TEST_REPORT.md) · Recording: [`metal4_uav_live.pcapng`](docs/captures/uav_live/metal4_uav_live.pcapng) (`24` packets, `3` IDBs, ns timestamps).
+
+All **5 live Zybo Z7-10 hardware stages** were triple-verified (**Saleae Logic 2 wire decode == on-chip PMEM == Wireshark/`tshark` PCAPNG**) with zero edits in `src/`:
+
+- **MAVLink v2 Pass-Through (`01_mavlink_pass`):** `HEARTBEAT` (`21 B`) + `ATTITUDE` (`40 B`, `roll=0.1000`, `pitch=-0.0500`), HW X.25 CRC-16 OK.
+- **MAVLink v2 Inline MITM (`02_mavlink_mod`):** `PE1` spoofs `ATTITUDE` to `roll=0.7854`, `pitch=-0.5236` on the fly with **recomputed valid HW X.25 CRC-16**.
+- **MAVLink v2 Fault Injection (`03_mavlink_fault`):** Inverts CRC-16 low byte (`XOR=0x00FF`) while `HEARTBEAT` remains valid.
+- **DroneCAN `NodeStatus` (`04_dronecan_fd_brs`):** 29-bit ext CAN-FD (`0x1001552A`), `500 kbps → 2 Mbps` BRS, HW CRC-17 (`0x15181`).
+- **DShot600 + Inverted `8E2` SBUS (`05_dshot600_sbus`):** DShot600 (`0xE718`, throttle `1848`, HW CRC-4 `0x8`) + 25 B inverted `8E2` SBUS (`16×11-bit` channels, `0` parity errors).
+
+| | |
+| :---: | :---: |
+| ![MAVLink v2 MITM](docs/captures/13_uav_mavlink_mitm.svg) | ![MAVLink v2 Fault](docs/captures/14_uav_mavlink_fault.svg) |
+| ![DroneCAN CAN-FD BRS](docs/captures/15_uav_dronecan_fd_brs.svg) | ![DShot600 and SBUS](docs/captures/16_uav_dshot600_sbus.svg) |
+
+Try a `.asm` protocol offline (no hardware required):
+
+```powershell
+py -3 tools\asm.py firmware\uav\mavlink_v2_demo.asm --check
+py -3 tools\wireshark\run_demo.py --sim --udp-port 19450
+```
+
+---
+
 ## Verification Matrix & Frozen-GDS Reprogrammability
 
 Every assertion in `test/test.py`, `test/test_protocols.py`, and `test/test_tier2_protocols.py` uses **pure black-box Host SPI stimuli and pin observations**, allowing the exact same testbenches to pass identically on behavioral RTL and post-layout IHP 130nm gate-level silicon (`runs/wokwi/final/nl/tt_um_metal4_gear.nl.v`):
@@ -89,12 +115,13 @@ Every assertion in `test/test.py`, `test/test_protocols.py`, and `test/test_tier
 | Layer | Command | Coverage & Result |
 | :--- | :--- | :--- |
 | **Static Lint & Config** | `make lint verify-config` | `0` Verilator `-Werror-LATCH` warnings; `8x4` die & PDN SRAM macro check |
-| **Golden Toolchain** | `make test-toolchain` | ISA roundtrip, PRET deadline, USB/Manchester/CRC, static WCET pass (`6/6`) |
+| **Golden Toolchain** | `make test-toolchain` | ISA roundtrip, PRET deadline, USB/Manchester/CRC, WCET + UAV `.asm`/extcap/Lua (`11/11`) |
 | **Differential Fuzzer** | `make test-fuzz` | **1,010** randomized programs + pin stimuli: 100% cycle-exact RTL ≡ `wf_sim.py` (`PASS=1/1`) |
 | **Formal Proofs (SBY)** | `make formal` | **4/4** SymbiYosys proofs: pin ownership, FIFO safety, reset completeness, PMEM liveness |
 | **Base SoC Tests** | `make test-rtl test-verilator` | Host SPI, 4× SRAM byte masks, PRET deadline, PRL-Codec (`4/4` Icarus, `4/4` Verilator) |
 | **Tier 1 Protocols (RTL)** | `make test-protocols` | UART, SPI 0–3, QSPI, I2C, USB FS 12M, CAN-FD, Sniffer, MITM Injector (`8/8`) |
 | **Tier 2 on Frozen GDS Architecture** | `make test-tier2` | MIPI I3C SDR (+ negative parity-error test) & 10BASE-T Ethernet (`2/2`, **0 RTL edits**) |
+| **UAV Stack (Frozen RTL)** | `make -C test SIM=verilator COCOTB_TEST_MODULES=test_uav_demo` | MAVLink v2 MITM, DroneCAN CAN-FD, DShot600 + SBUS across Pass/MOD/Fault modes (`3/3`, **0 RTL edits**) |
 | **Post-Layout Gate-Level Sim** | `make test-gl test-gl-protocols test-gl-tier2` | Full IHP SG13CMOS5L stdcell + SRAM netlist GLS (`4/4` + `8/8` + `2/2` = **`14/14` PASS**) |
 | **Host Loaders (Offline)** | `py tools/rp2350_loader.py --selftest`<br>`py tools/zybo_hil.py --dry-run` | RP2350 48-bit Host SPI selftest & 12-demo Zybo HIL assembly/framing check (`PASS`) |
 
@@ -162,8 +189,8 @@ Next steps for custom protocols:
 | `uo_out[7:2]` | `O[5:0]` | Out | Dedicated protocol outputs — mapped to Pmod `JD[5:0]` on Zybo |
 | `ui_in[7:3]` | `I[4:0]` | In | Dedicated protocol inputs — mapped to Pmod `JE[4:0]` on Zybo |
 
-- **Documentation:** [`docs/isa_manual.md`](docs/isa_manual.md) (bit-exact opcodes, CSRs, Host SPI commands, WCET API) · [`docs/hardware_captures.md`](docs/hardware_captures.md) (Saleae Logic captures & Pmod wiring) · [`docs/info.md`](docs/info.md) (Tiny Tapeout datasheet)
-- **Host Drivers:** [`tools/rp2350_loader.py`](tools/rp2350_loader.py) (MicroPython RP2350 loader) · [`tools/zybo_hil.py`](tools/zybo_hil.py) (Zybo Z7-10 bare-metal USB-UART HIL CLI)
+- **Documentation:** [`docs/isa_manual.md`](docs/isa_manual.md) (bit-exact opcodes, CSRs, Host SPI commands, WCET API) · [`docs/hardware_captures.md`](docs/hardware_captures.md) (Saleae Logic captures & Pmod wiring) · [`docs/uav_wireshark_demo.md`](docs/uav_wireshark_demo.md) (live UAV + Wireshark demo guide) · [`docs/captures/uav_live/LIVE_TEST_REPORT.md`](docs/captures/uav_live/LIVE_TEST_REPORT.md) (5-stage live UAV report & PCAPNG) · [`docs/info.md`](docs/info.md) (Tiny Tapeout datasheet)
+- **Host Drivers:** [`tools/rp2350_loader.py`](tools/rp2350_loader.py) (MicroPython RP2350 loader) · [`tools/zybo_hil.py`](tools/zybo_hil.py) (Zybo Z7-10 bare-metal USB-UART HIL CLI) · [`tools/asm.py`](tools/asm.py) (`WireForge-16 v2` `.asm` assembler) · [`tools/wireshark/run_demo.py`](tools/wireshark/run_demo.py) (1-key hot-swap Wireshark controller)
 
 ---
 
